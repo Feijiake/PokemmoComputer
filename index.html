@@ -961,6 +961,261 @@
     .zoom-capsule button:hover { background: var(--bg-hover); }
 
     /* =========================================================================
+       6.5 自由拖拽合成工作台（Apple 极简交互风格）
+       ========================================================================= */
+    .sandbox-workspace {
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-canvas);
+    }
+    .sandbox-dock-bar {
+      padding: 14px 20px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .sandbox-dock-chips {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .dock-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+      transition: transform 0.14s ease, border-color 0.14s ease, background-color 0.14s ease, box-shadow 0.14s ease;
+    }
+    .dock-chip:hover {
+      background: var(--bg-surface);
+      border-color: var(--accent-blue);
+      box-shadow: 0 2px 8px rgba(0, 113, 227, 0.12);
+      transform: translateY(-1px);
+    }
+    .dock-chip:active { cursor: grabbing; }
+    .dock-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .dock-chip-nature {
+      background: var(--accent-green-soft);
+      color: var(--accent-green);
+      border-color: rgba(22, 163, 74, 0.22);
+    }
+    .sandbox-hint-bar {
+      padding: 9px 20px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      background: var(--bg-surface-secondary);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .sandbox-canvas {
+      padding: 22px 20px 28px;
+      min-height: 340px;
+      transition: background-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .sandbox-canvas.canvas-drop-active {
+      background: var(--accent-blue-soft);
+      box-shadow: inset 0 0 0 2px var(--accent-blue);
+    }
+    .sandbox-trees-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      gap: 18px;
+    }
+    .sandbox-empty {
+      width: 100%;
+      padding: 54px 20px;
+      border: 1.5px dashed var(--border-strong);
+      border-radius: var(--radius-xl);
+      text-align: center;
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .sandbox-tree-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+      max-width: 100%;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .sandbox-tree-box.is-single-leaf {
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      overflow: visible;
+    }
+    .sandbox-tree-head {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border-subtle);
+      background: var(--bg-surface-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .sandbox-tree-scroll {
+      overflow-x: auto;
+      padding: 16px 18px 18px;
+      background: var(--bg-canvas);
+    }
+    .sandbox-tree-stage {
+      position: relative;
+      display: inline-flex;
+      align-items: stretch;
+      gap: 38px;
+    }
+    .sandbox-tree-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .sandbox-node-wrap {
+      position: relative;
+    }
+    .node-card.is-draggable-root {
+      cursor: grab;
+      touch-action: none;
+    }
+    .node-card.is-draggable-root:active { cursor: grabbing; }
+    .node-card.is-dragging-source {
+      opacity: 0.38;
+      transform: scale(0.97);
+    }
+    .node-card.drop-valid {
+      border-color: var(--accent-blue) !important;
+      box-shadow: 0 0 0 3px var(--accent-blue-soft), var(--shadow-card-hover) !important;
+      transform: scale(1.02);
+    }
+    .node-card.drop-invalid {
+      border-color: var(--accent-rose) !important;
+      box-shadow: 0 0 0 3px var(--accent-rose-soft), var(--shadow-card-hover) !important;
+    }
+    .drag-grip {
+      display: inline-flex;
+      align-items: center;
+      color: var(--text-tertiary);
+      font-size: 12px;
+      line-height: 1;
+      flex-shrink: 0;
+      cursor: grab;
+    }
+    .sandbox-card-tools {
+      margin-top: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .mini-tool-btn {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-input);
+      color: var(--text-secondary);
+    }
+    .mini-tool-btn:hover {
+      background: var(--accent-blue-soft);
+      color: var(--accent-blue);
+    }
+    .mini-tool-btn.danger:hover {
+      background: var(--accent-rose-soft);
+      color: var(--accent-rose);
+    }
+    .drop-preview-pill {
+      position: fixed;
+      z-index: 210;
+      pointer-events: none;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+      transform: translate(-50%, -100%);
+    }
+    .drop-preview-pill.valid {
+      background: var(--accent-blue);
+      color: #FFFFFF;
+    }
+    .drop-preview-pill.invalid {
+      background: var(--accent-rose);
+      color: #FFFFFF;
+    }
+    .drag-ghost {
+      position: fixed;
+      z-index: 200;
+      pointer-events: none;
+      background: var(--bg-surface);
+      border: 1.5px solid var(--accent-blue);
+      border-radius: var(--radius-lg);
+      padding: 9px 14px;
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.18);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      opacity: 0.94;
+      transform: translate(-50%, -50%) scale(1.03);
+      backdrop-filter: blur(12px);
+    }
+    .stat-pill-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .stat-toggle-pill {
+      padding: 9px 10px;
+      border-radius: var(--radius-md);
+      background: var(--bg-input);
+      border: 1.5px solid transparent;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-align: center;
+    }
+    .stat-toggle-pill.active {
+      background: var(--accent-blue-soft);
+      border-color: var(--accent-blue);
+      color: var(--accent-blue);
+    }
+
+    /* =========================================================================
        7. 底部双维度统计面板
        ========================================================================= */
     .stats-card {
@@ -1406,12 +1661,14 @@
             <option value="5v_spatk">5V对性 · 特攻 (13456)</option>
             <option value="5v_nonature">5V不对性 (12356)</option>
             <option value="4v_nature">4V对性 (1235)</option>
+            <option value="custom">自由拖拽孵蛋 (自定义)</option>
           </select>
         </div>
 
         <div class="segmented">
           <button id="tree-mode-h" class="active" onclick="switchTreeMode('horizontal')">层级精编（左→右）</button>
           <button id="tree-mode-v" onclick="switchTreeMode('vertical')">全景大树（上→下）</button>
+          <button id="tree-mode-s" onclick="switchTreeMode('sandbox')">自由拖拽合成</button>
         </div>
 
         <div class="toolbar-group">
@@ -1454,6 +1711,24 @@
               <button onclick="stepFullZoom(0.1)">+</button>
               <button onclick="fitFullTree()" style="color:var(--accent-blue);">适应窗口</button>
             </div>
+          </div>
+        </div>
+
+        <!-- 自由拖拽合成工作台 -->
+        <div id="sandbox-workspace" class="sandbox-workspace" style="display:none;">
+          <div class="sandbox-dock-bar">
+            <div class="sandbox-dock-chips" id="sandbox-dock-chips"></div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <button class="btn btn-secondary btn-sm" onclick="openCustomCardModal()">＋ 自定义多V卡</button>
+              <button class="btn btn-ghost btn-sm btn-danger-text" onclick="clearSandbox()">清空工作台</button>
+            </div>
+          </div>
+          <div class="sandbox-hint-bar">
+            <span>拖拽任意两张素材卡重叠即可自动合成（例如把「1V 速度」拖到「1V 攻击」上 → 2V 攻击·速度）；也可点击上方标签快速添加卡片。</span>
+            <span style="color:var(--text-tertiary);">拖入目标卡为母方（遗传种族），拖起卡为公方</span>
+          </div>
+          <div class="sandbox-canvas" id="sandbox-canvas">
+            <div class="sandbox-trees-wrap" id="sandbox-trees-wrap"></div>
           </div>
         </div>
       </section>
@@ -1594,6 +1869,43 @@
     </div>
   </div>
 
+  <!-- ==================== Sheet 4: 自定义多V素材卡弹窗 ==================== -->
+  <div id="modal-custom-card" class="sheet-backdrop" onclick="if(event.target===this) closeModal('modal-custom-card')">
+    <div class="sheet-card">
+      <div class="sheet-head">
+        <h3>添加自定义素材卡</h3>
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('modal-custom-card')">关闭</button>
+      </div>
+      <div class="sheet-body">
+        <div class="form-row">
+          <label>选择已有的 V 个体（可多选；全不选即为 0V 不对性）</label>
+          <div class="stat-pill-grid" id="custom-stat-grid"></div>
+        </div>
+        <div class="form-row">
+          <label class="ios-switch" style="font-size:13px; color:var(--text-primary);">
+            <input type="checkbox" id="custom-card-nature" />
+            <span class="ios-track"></span>
+            <span>携带正确性格（对性）</span>
+          </label>
+        </div>
+        <div class="form-grid-2">
+          <div class="form-row">
+            <label>宝可梦名称（可选）</label>
+            <input type="text" id="custom-card-name" class="node-input" placeholder="如：圆陆鲨 / 鲤鱼王" />
+          </div>
+          <div class="form-row">
+            <label>购入金额 (金币)</label>
+            <input type="number" id="custom-card-price" class="node-input tabular" min="0" step="500" placeholder="0" />
+          </div>
+        </div>
+      </div>
+      <div class="sheet-foot">
+        <button class="btn btn-secondary" onclick="closeModal('modal-custom-card')">取消</button>
+        <button class="btn btn-primary" onclick="confirmAddCustomCard()">添加到工作台</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast -->
   <div id="apple-toast" class="apple-toast"></div>
 
@@ -1614,8 +1926,19 @@
       '5v_atk': { label: '5V对性 · 物攻 (12356)', short: '5V对性 · 物攻', hasTwo: true },
       '5v_spatk': { label: '5V对性 · 特攻 (13456)', short: '5V对性 · 特攻', hasTwo: true },
       '5v_nonature': { label: '5V不对性 (12356)', short: '5V不对性', hasTwo: false },
-      '4v_nature': { label: '4V对性 (1235)', short: '4V对性', hasTwo: true }
+      '4v_nature': { label: '4V对性 (1235)', short: '4V对性', hasTwo: true },
+      'custom': { label: '自由拖拽孵蛋 (自定义)', short: '自由拖拽', hasTwo: false }
     };
+
+    const STAT_LIST = [
+      { key: 'hp',    label: 'HP',   short: 'HP',   color: '#E11D48' },
+      { key: 'atk',   label: '攻击', short: '攻',   color: '#F97316' },
+      { key: 'def',   label: '防御', short: '防',   color: '#D97706' },
+      { key: 'spatk', label: '特攻', short: '特攻', color: '#6366F1' },
+      { key: 'spdef', label: '特防', short: '特防', color: '#0EA5E9' },
+      { key: 'spd',   label: '速度', short: '速',   color: '#0071E3' }
+    ];
+    const STAT_MAP = Object.fromEntries(STAT_LIST.map(s => [s.key, s]));
 
     let state = {
       theme: 'light',
@@ -1782,6 +2105,7 @@
       if (!plan.nodes) plan.nodes = {};
       if (!plan.targetNodeId) plan.targetNodeId = 'root';
       if (!PRESET_META[plan.preset]) plan.preset = '5v_atk';
+      if (!Array.isArray(plan.customRoots)) plan.customRoots = [];
       return plan;
     }
 
@@ -1801,145 +2125,444 @@
     }
 
     // =========================================================================
-    // 2. 动态二叉孵蛋树生成器（完整还原 5V对性 / 5V不对性 / 4V对性 血脉树）
+    // 2. 标准孵蛋预设树构建（5V对性物攻 / 5V对性特攻 / 5V不对性 / 4V对性）
     // =========================================================================
     function getStatLabels(preset) {
       if (preset === '5v_spatk') {
-        return { s1: 'HP', s2: '特攻', s3: '防御', s5: '特防', s6: '速度', c2: '4', code5: '13456', code4: '1345' };
+        return { s1: 'HP', s2: '特攻', s3: '防御', s5: '特防', s6: '速度', c2: '4' };
       }
-      return { s1: 'HP', s2: '攻击', s3: '防御', s5: '特防', s6: '速度', c2: '2', code5: '12356', code4: '1235' };
+      return { s1: 'HP', s2: '攻击', s3: '防御', s5: '特防', s6: '速度', c2: '2' };
     }
 
     function buildTree(preset) {
       const st = getStatLabels(preset);
       const c2 = st.c2;
 
-      // 构造 1V 基础素材叶节点
-      const leaf = (id, title, statKey, itemTag, side, lineage, isTargetLine = false, itemType = 'ring') => ({
-        id, title, statKey, itemTag, itemType, side, lineage, isTargetLine, level: 1, left: null, right: null
+      const leaf = (id, title, statKey, itemType, itemTag, side, lineage, isTargetLine = false) => ({
+        id, title, statKey, itemType, itemTag, side, lineage, isTargetLine,
+        level: 1, left: null, right: null
       });
 
-      // 构造 2V 常规母 (1, s2)
-      const make2v12 = (prefix, side, isTarget) => ({
-        id: `${prefix}_2v12`,
-        title: isTarget ? `2V目标母 (1${c2})` : `2V母 (1${c2})`,
-        itemTag: `锁${st.s2}`, itemType: 'ring', side,
-        lineage: isTarget ? 'target' : 'v2', isTargetLine: isTarget, level: 2,
-        left: leaf(`${prefix}_l1_hp`, isTarget ? `1V目标母 (${st.s1})` : `1V母 (${st.s1})`, isTarget ? 'target_hp' : 'hp', `锁${st.s1}`, side, isTarget ? 'target' : 'v2', isTarget),
-        right: leaf(`${prefix}_l1_s2`, `1V公 (${st.s2})`, 'atk', `锁${st.s2}`, side, 'v2', false)
+      const branch = (id, title, itemType, itemTag, side, lineage, level, left, right, isTargetLine = false) => ({
+        id, title, statKey: null, itemType, itemTag, side, lineage, isTargetLine,
+        level, left, right
       });
 
-      // 构造 2V 常规公 (1, s3/s5/s6)
-      const make2v1X = (prefix, side, statKey, statName, statNum) => ({
-        id: `${prefix}_2v1${statNum}`,
-        title: `2V公 (1${statNum})`,
-        itemTag: `锁${statName}`, itemType: 'ring', side,
-        lineage: 'v2', isTargetLine: false, level: 2,
-        left: leaf(`${prefix}_l1_hp`, `1V母 (${st.s1})`, 'hp', `锁${st.s1}`, side, 'v2', false),
-        right: leaf(`${prefix}_l1_${statKey}`, `1V公 (${statName})`, statKey, `锁${statName}`, side, 'v2', false)
-      });
-
-      // 构造 3V (1, s2, s3/s5/s6)
-      const make3v = (prefix, side, isFemale, isTarget, thirdKey, thirdName, thirdNum) => ({
-        id: `${prefix}_3v`,
-        title: isTarget ? `3V目标母 (1${c2}${thirdNum})` : `3V${isFemale ? '母' : '公'} (1${c2}${thirdNum})`,
-        itemTag: `锁${thirdName}`, itemType: 'ring', side,
-        lineage: isTarget ? 'target' : 'v3', isTargetLine: isTarget, level: 3,
-        left: make2v12(`${prefix}_L`, side, isTarget),
-        right: make2v1X(`${prefix}_R`, side, thirdKey, thirdName, thirdNum)
-      });
-
-      // 构造 4V (1, s2, s3, s5/s6)
-      const make4v = (prefix, side, isFemale, isTarget, fourthKey, fourthName, fourthNum) => ({
-        id: `${prefix}_4v`,
-        title: isTarget ? `4V目标母 (1${c2}3${fourthNum})` : `4V${isFemale ? '母' : '公'} (1${c2}3${fourthNum})`,
-        itemTag: `锁${fourthName}`, itemType: 'ring', side,
-        lineage: isTarget ? 'target' : 'v4', isTargetLine: isTarget, level: 4,
-        left: make3v(`${prefix}_L`, side, true, isTarget, 'def', st.s3, '3'),
-        right: make3v(`${prefix}_R`, side, false, false, fourthKey, fourthName, fourthNum)
-      });
-
-      // 构造性格手分支（右树：从 0V对性公 逐级升至 3V 或 4V 对性公）
-      const makeNature1v = (prefix) => ({
-        id: `${prefix}_nat1v`,
-        title: `1V对性公 (1)`,
-        itemTag: '不变之石', itemType: 'everstone', side: 'right',
-        lineage: 'nature', isTargetLine: false, level: 2,
-        left: leaf(`${prefix}_hp`, `1V母 (${st.s1})`, 'hp', `锁${st.s1}`, 'right', 'v2', false),
-        right: leaf(`${prefix}_nat0`, `0V对性公`, 'nature0', '不变之石', 'right', 'nature', false, 'everstone')
-      });
-
-      const makeNature2v = (prefix) => ({
-        id: `${prefix}_nat2v`,
-        title: `2V对性公 (1${c2})`,
-        itemTag: '不变之石', itemType: 'everstone', side: 'right',
-        lineage: 'nature', isTargetLine: false, level: 3,
-        left: make2v12(`${prefix}_L`, 'right', false),
-        right: makeNature1v(`${prefix}_R`)
-      });
-
-      const makeNature3v = (prefix) => ({
-        id: `${prefix}_nat3v`,
-        title: `3V对性公 (1${c2}3)`,
-        itemTag: '不变之石', itemType: 'everstone', side: 'right',
-        lineage: 'nature', isTargetLine: false, level: 4,
-        left: make3v(`${prefix}_L`, 'right', true, false, 'def', st.s3, '3'),
-        right: makeNature2v(`${prefix}_R`)
-      });
-
-      const makeNature4v = (prefix) => ({
-        id: `${prefix}_nat4v`,
-        title: `4V对性公 (${st.code4})`,
-        itemTag: '不变之石', itemType: 'everstone', side: 'right',
-        lineage: 'nature', isTargetLine: false, level: 5,
-        left: make4v(`${prefix}_L`, 'right', true, false, 'spdef', st.s5, '5'),
-        right: makeNature3v(`${prefix}_R`)
-      });
-
-      // 1) 5V 不对性（单树 16 素材）
-      if (preset === '5v_nonature') {
-        return {
-          id: 'root',
-          title: `5V不对性 (${st.code5})`,
-          itemTag: '成品', itemType: 'none', side: 'root',
-          lineage: 'target', isTargetLine: true, level: 5,
-          left: make4v('L_L', 'left', true, true, 'spdef', st.s5, '5'),
-          right: make4v('L_R', 'left', false, false, 'spd', st.s6, '6')
-        };
-      }
-
-      // 2) 4V 对性（左树 4V目标母 + 右树 3V对性公，共 16 素材）
-      if (preset === '4v_nature') {
-        return {
-          id: 'root',
-          title: `4V对性 (${st.code4})`,
-          itemTag: '成品', itemType: 'none', side: 'root',
-          lineage: 'target', isTargetLine: true, level: 5,
-          left: make4v('L', 'left', true, true, 'spdef', st.s5, '5'),
-          right: makeNature3v('R')
-        };
-      }
-
-      // 3) 5V 对性（物攻 / 特攻，左树 5V目标母 + 右树 4V对性公，共 32 素材）
-      return {
-        id: 'root',
-        title: `5V对性 (${st.code5})`,
-        itemTag: '成品', itemType: 'none', side: 'root',
-        lineage: 'target', isTargetLine: true, level: 6,
-        left: {
-          id: 'L_5v',
-          title: `5V目标母 (${st.code5})`,
-          itemTag: `锁${st.s6}`, itemType: 'ring', side: 'left',
-          lineage: 'target', isTargetLine: true, level: 5,
-          left: make4v('L_L', 'left', true, true, 'spdef', st.s5, '5'),
-          right: make4v('L_R', 'left', false, false, 'spd', st.s6, '6')
-        },
-        right: makeNature4v('R')
+      // 构造 2V(1+s2)
+      const make2V_12 = (prefix, side, isTarget, genderText) => {
+        const l = leaf(
+          prefix + 'L',
+          isTarget ? `1V目标母(1)` : `1V母(1)`,
+          isTarget ? 'target_hp' : 'hp',
+          'ring', `锁${st.s1}`, side,
+          isTarget ? 'target' : 'v2', isTarget
+        );
+        const r = leaf(
+          prefix + 'R',
+          `1V公(${c2})`, 'atk',
+          'ring', `锁${st.s2}`, side, 'v2', false
+        );
+        return branch(
+          prefix,
+          isTarget ? `2V目标母(1${c2})` : `2V${genderText}(1${c2})`,
+          'ring', `锁${st.s2}`, side,
+          isTarget ? 'target' : 'v2', 2, l, r, isTarget
+        );
       };
+
+      // 构造 2V(1+其他项)
+      const make2V_1X = (prefix, side, statKey, code, statLabel) => {
+        const l = leaf(prefix + 'L', `1V母(1)`, 'hp', 'ring', `锁${st.s1}`, side, 'v2', false);
+        const r = leaf(prefix + 'R', `1V公(${code})`, statKey, 'ring', `锁${statLabel}`, side, 'v2', false);
+        return branch(prefix, `2V公(1${code})`, 'ring', `锁${statLabel}`, side, 'v2', 2, l, r, false);
+      };
+
+      // 构造 3V(1+s2+3)
+      const make3V_123 = (prefix, side, isTarget) => {
+        const l = make2V_12(prefix + 'L', side, isTarget, '母');
+        const r = make2V_1X(prefix + 'R', side, 'def', '3', st.s3);
+        return branch(
+          prefix,
+          isTarget ? `3V目标母(1${c2}3)` : `3V母(1${c2}3)`,
+          'ring', `锁${st.s3}`, side,
+          isTarget ? 'target' : 'v3', 3, l, r, isTarget
+        );
+      };
+
+      // 构造 3V(1+s2+5 或 1+s2+6)
+      const make3V_12X = (prefix, side, statKey, code, statLabel) => {
+        const l = make2V_12(prefix + 'L', side, false, '母');
+        const r = make2V_1X(prefix + 'R', side, statKey, code, statLabel);
+        return branch(prefix, `3V公(1${c2}${code})`, 'ring', `锁${statLabel}`, side, 'v3', 3, l, r, false);
+      };
+
+      // 构造 4V(1+s2+3+5)
+      const make4V_1235 = (prefix, side, isTarget) => {
+        const l = make3V_123(prefix + 'L', side, isTarget);
+        const r = make3V_12X(prefix + 'R', side, 'spdef', '5', st.s5);
+        return branch(
+          prefix,
+          isTarget ? `4V目标母(1${c2}35)` : `4V母(1${c2}35)`,
+          'ring', `锁${st.s5}`, side,
+          isTarget ? 'target' : 'v4', 4, l, r, isTarget
+        );
+      };
+
+      // 构造 4V(1+s2+3+6)
+      const make4V_1236 = (prefix, side) => {
+        const l = make3V_123(prefix + 'L', side, false);
+        const r = make3V_12X(prefix + 'R', side, 'spd', '6', st.s6);
+        return branch(prefix, `4V公(1${c2}36)`, 'ring', `锁${st.s6}`, side, 'v4', 4, l, r, false);
+      };
+
+      // 构造 3V对性公(1+s2+3)
+      const make3V_Nature = (prefix, side) => {
+        const nat1L = leaf(prefix + 'RRRL', `1V母(1)`, 'hp', 'ring', `锁${st.s1}`, side, 'v2', false);
+        const nat1R = leaf(prefix + 'RRRR', `0V对性公`, 'nature0', 'everstone', '不变之石', side, 'nature', false);
+        const nat1 = branch(prefix + 'RRR', `1V对性公(1)`, 'everstone', '不变之石', side, 'nature', 2, nat1L, nat1R, false);
+
+        const nat2L = make2V_12(prefix + 'RRL', side, false, '母');
+        const nat2 = branch(prefix + 'RR', `2V对性公(1${c2})`, 'everstone', '不变之石', side, 'nature', 3, nat2L, nat1, false);
+
+        const nat3L = make3V_123(prefix + 'RL', side, false);
+        return branch(prefix, `3V对性公(1${c2}3)`, 'everstone', '不变之石', side, 'nature', 4, nat3L, nat2, false);
+      };
+
+      // 预设：5V不对性（单树升至 5V）
+      if (preset === '5v_nonature') {
+        const l4 = make4V_1235('L', 'left', true);
+        const r4 = make4V_1236('R', 'left');
+        return branch('root', `5V成品 (1${c2}356)`, 'none', '无道具', 'root', 'target', 5, l4, r4, true);
+      }
+
+      // 预设：4V对性（左4V目标母 + 右3V对性公）
+      if (preset === '4v_nature') {
+        const left4 = make4V_1235('L', 'left', true);
+        const right3 = make3V_Nature('R', 'right');
+        return branch('root', `4V对性 (1${c2}35)`, 'none', '无道具', 'root', 'target', 5, left4, right3, true);
+      }
+
+      // 预设：5V对性（物攻 12356 / 特攻 13456）
+      const left5 = branch(
+        'L', `5V目标母(1${c2}356)`, 'ring', `锁${st.s6}`, 'left', 'target', 5,
+        make4V_1235('LL', 'left', true),
+        make4V_1236('LR', 'left'),
+        true
+      );
+      const right4 = branch(
+        'R', `4V对性公(1${c2}35)`, 'everstone', '不变之石', 'right', 'nature', 5,
+        make4V_1235('RL', 'right', false),
+        make3V_Nature('RR', 'right'),
+        false
+      );
+      return branch('root', `5V对性 (1${c2}356)`, 'none', '无道具', 'root', 'target', 6, left5, right4, true);
     }
 
     // =========================================================================
-    // 3. 递归算价引擎（支持任意节点设为目标终点 + 直购与自孵差价对比）
+    // 2.5 自由拖拽合成：节点构造、PokeMMO 遗传校验与树操作
+    // =========================================================================
+    function makeSandboxId() {
+      return 'sb_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+    }
+
+    function formatSandboxTitle(ivs, hasNature) {
+      const sorted = STAT_LIST.filter(s => (ivs || []).includes(s.key));
+      if (sorted.length === 0) return hasNature ? '0V 对性' : '0V 不对性';
+      const names = sorted.map(s => s.label).join('·');
+      return `${sorted.length}V${hasNature ? '对性' : ''} (${names})`;
+    }
+
+    function inferSandboxLineage(ivs, hasNature) {
+      if (hasNature) return 'nature';
+      const n = (ivs || []).length;
+      if (n >= 5) return 'target';
+      if (n === 4) return 'v4';
+      if (n === 3) return 'v3';
+      return 'v2';
+    }
+
+    function createSandboxLeaf(ivs, hasNature = false) {
+      const sortedKeys = STAT_LIST.filter(s => (ivs || []).includes(s.key)).map(s => s.key);
+      let statKey = 'multi';
+      if (sortedKeys.length === 1 && !hasNature) statKey = sortedKeys[0];
+      else if (sortedKeys.length === 0 && hasNature) statKey = 'nature0';
+      else if (sortedKeys.length === 0 && !hasNature) statKey = 'blank0';
+      return {
+        id: makeSandboxId(),
+        ivs: sortedKeys,
+        hasNature: !!hasNature,
+        title: formatSandboxTitle(sortedKeys, hasNature),
+        statKey,
+        itemType: 'none',
+        itemTag: '待合成',
+        side: 'custom',
+        lineage: inferSandboxLineage(sortedKeys, hasNature),
+        isTargetLine: false,
+        level: 1,
+        left: null,
+        right: null
+      };
+    }
+
+    function ensureCustomRoots(plan) {
+      if (!Array.isArray(plan.customRoots)) plan.customRoots = [];
+      if (plan.customRoots.length === 0 && !plan._customInitialized) {
+        const atkCard = createSandboxLeaf(['atk'], false);
+        const spdCard = createSandboxLeaf(['spd'], false);
+        plan.nodes[atkCard.id] = { name: '', price: 10000 };
+        plan.nodes[spdCard.id] = { name: '', price: 12000 };
+        plan.customRoots = [atkCard, spdCard];
+        plan._customInitialized = true;
+      }
+    }
+
+    function getTreeDepth(node) {
+      if (!node || (!node.left && !node.right)) return 1;
+      return 1 + Math.max(getTreeDepth(node.left), getTreeDepth(node.right));
+    }
+
+    function syncSandboxLevels(node) {
+      if (!node) return 1;
+      if (!node.left && !node.right) {
+        node.level = 1;
+        return 1;
+      }
+      const lv = 1 + Math.max(syncSandboxLevels(node.left), syncSandboxLevels(node.right));
+      node.level = lv;
+      return lv;
+    }
+
+    /** 校验两张素材卡是否符合 PokeMMO 道具遗传规则并计算所需道具 */
+    function checkFusion(motherNode, fatherNode) {
+      const ivsA = motherNode.ivs || [];
+      const ivsB = fatherNode.ivs || [];
+      const setA = new Set(ivsA);
+      const setB = new Set(ivsB);
+      const onlyA = ivsA.filter(k => !setB.has(k));
+      const onlyB = ivsB.filter(k => !setA.has(k));
+      const union = STAT_LIST.filter(s => setA.has(s.key) || setB.has(s.key)).map(s => s.key);
+      const hasNature = !!(motherNode.hasNature || fatherNode.hasNature);
+
+      const sameAsA = union.length === ivsA.length && hasNature === !!motherNode.hasNature;
+      const sameAsB = union.length === ivsB.length && hasNature === !!fatherNode.hasNature;
+      const isBlankA = ivsA.length === 0 && !motherNode.hasNature;
+      const isBlankB = ivsB.length === 0 && !fatherNode.hasNature;
+      // 0V 不对性允许与 1V / 0V对性 / 0V不对性合成（常用于换种族、百变怪孵母体或过渡）
+      if (!isBlankA && !isBlankB) {
+        if (sameAsA && sameAsB) {
+          return { ok: false, reason: '两张素材属性完全相同，无需重复合成' };
+        }
+        if (sameAsA || sameAsB) {
+          return { ok: false, reason: '其中一方个体已完全包含另一方' };
+        }
+      }
+      if (onlyA.length > 1 || onlyB.length > 1) {
+        return { ok: false, reason: '每只亲代仅可带 1 个特性环，需共享更多相同 V' };
+      }
+
+      let itemA = { type: 'none', tag: '无道具' };
+      let itemB = { type: 'none', tag: '无道具' };
+
+      if (!hasNature) {
+        if (onlyA.length === 1) itemA = { type: 'ring', tag: `锁${STAT_MAP[onlyA[0]].label}` };
+        if (onlyB.length === 1) itemB = { type: 'ring', tag: `锁${STAT_MAP[onlyB[0]].label}` };
+      } else {
+        const canBStone = !!fatherNode.hasNature && onlyB.length === 0;
+        const canAStone = !!motherNode.hasNature && onlyA.length === 0;
+        if (canBStone) {
+          itemB = { type: 'everstone', tag: '不变之石' };
+          if (onlyA.length === 1) itemA = { type: 'ring', tag: `锁${STAT_MAP[onlyA[0]].label}` };
+        } else if (canAStone) {
+          itemA = { type: 'everstone', tag: '不变之石' };
+          if (onlyB.length === 1) itemB = { type: 'ring', tag: `锁${STAT_MAP[onlyB[0]].label}` };
+        } else {
+          return { ok: false, reason: '对性亲代还需锁额外V，无法同时带不变之石与特性环' };
+        }
+      }
+
+      const title = formatSandboxTitle(union, hasNature);
+      return { ok: true, union, hasNature, itemA, itemB, title };
+    }
+
+    function buildFusedNode(plan, motherNode, fatherNode, check) {
+      motherNode.itemType = check.itemA.type;
+      motherNode.itemTag = check.itemA.tag;
+      fatherNode.itemType = check.itemB.type;
+      fatherNode.itemTag = check.itemB.tag;
+
+      const parentNode = {
+        id: makeSandboxId(),
+        ivs: check.union,
+        hasNature: check.hasNature,
+        title: check.title,
+        statKey: null,
+        itemType: 'none',
+        itemTag: '待合成',
+        side: 'custom',
+        lineage: inferSandboxLineage(check.union, check.hasNature),
+        isTargetLine: true,
+        level: 2,
+        left: motherNode,
+        right: fatherNode
+      };
+      syncSandboxLevels(parentNode);
+      plan.nodes[parentNode.id] = {
+        name: '',
+        price: 0,
+        mode: 'breed',
+        lockGender: false
+      };
+      return parentNode;
+    }
+
+    function fuseSandboxRoots(targetRootId, draggedRootId) {
+      if (targetRootId === draggedRootId) return;
+      const plan = getActivePlan();
+      const targetIdx = plan.customRoots.findIndex(r => r.id === targetRootId);
+      const draggedIdx = plan.customRoots.findIndex(r => r.id === draggedRootId);
+      if (targetIdx === -1 || draggedIdx === -1) return;
+
+      const motherNode = plan.customRoots[targetIdx];
+      const fatherNode = plan.customRoots[draggedIdx];
+      const res = checkFusion(motherNode, fatherNode);
+      if (!res.ok) {
+        showToast(res.reason);
+        return;
+      }
+
+      const fused = buildFusedNode(plan, motherNode, fatherNode, res);
+      // 保留在原目标卡的位置，移除被拖入的卡
+      plan.customRoots[targetIdx] = fused;
+      plan.customRoots.splice(draggedIdx, 1);
+      if (plan.targetNodeId === targetRootId || plan.targetNodeId === draggedRootId) {
+        plan.targetNodeId = 'root';
+      }
+      saveState();
+      renderAll();
+      showToast(`已合成：${fused.title}`);
+    }
+
+    function fuseDockOntoRoot(targetRootId, dockSpec) {
+      const plan = getActivePlan();
+      const targetIdx = plan.customRoots.findIndex(r => r.id === targetRootId);
+      if (targetIdx === -1) return;
+
+      const motherNode = plan.customRoots[targetIdx];
+      const fatherNode = createSandboxLeaf(dockSpec.ivs, dockSpec.hasNature);
+      const res = checkFusion(motherNode, fatherNode);
+      if (!res.ok) {
+        showToast(res.reason);
+        return;
+      }
+      plan.nodes[fatherNode.id] = { name: '', price: 10000 };
+      const fused = buildFusedNode(plan, motherNode, fatherNode, res);
+      plan.customRoots[targetIdx] = fused;
+      if (plan.targetNodeId === targetRootId) plan.targetNodeId = 'root';
+      saveState();
+      renderAll();
+      showToast(`已合成：${fused.title}`);
+    }
+
+    function addDockCardToSandbox(dockSpec, customName = '', customPrice = 10000) {
+      const plan = getActivePlan();
+      plan._customInitialized = true;
+      const card = createSandboxLeaf(dockSpec.ivs, dockSpec.hasNature);
+      plan.nodes[card.id] = { name: customName, price: Math.max(0, Number(customPrice) || 0) };
+      plan.customRoots.push(card);
+      saveState();
+      renderAll();
+      showToast(`已添加素材卡：${card.title}`);
+    }
+
+    function splitSandboxNode(rootId) {
+      const plan = getActivePlan();
+      const idx = plan.customRoots.findIndex(r => r.id === rootId);
+      if (idx === -1) return;
+      const node = plan.customRoots[idx];
+      if (!node.left || !node.right) return;
+
+      node.left.itemType = 'none';
+      node.left.itemTag = '待合成';
+      node.right.itemType = 'none';
+      node.right.itemTag = '待合成';
+      syncSandboxLevels(node.left);
+      syncSandboxLevels(node.right);
+
+      plan.customRoots.splice(idx, 1, node.left, node.right);
+      if (plan.targetNodeId === rootId) plan.targetNodeId = 'root';
+      saveState();
+      renderAll();
+      showToast(`已拆分为「${node.left.title}」与「${node.right.title}」`);
+    }
+
+    function swapSandboxParents(nodeId) {
+      const plan = getActivePlan();
+      const node = findNodeInForest(plan.customRoots, nodeId);
+      if (!node || !node.left || !node.right) return;
+      const tmp = node.left;
+      node.left = node.right;
+      node.right = tmp;
+      saveState();
+      renderAll();
+      showToast('已互换母方与公方位置');
+    }
+
+    function cloneSandboxTreeDeep(plan, node) {
+      const newId = makeSandboxId();
+      const oldState = plan.nodes[node.id];
+      if (oldState) {
+        plan.nodes[newId] = JSON.parse(JSON.stringify(oldState));
+      }
+      return {
+        ...node,
+        id: newId,
+        ivs: [...(node.ivs || [])],
+        left: node.left ? cloneSandboxTreeDeep(plan, node.left) : null,
+        right: node.right ? cloneSandboxTreeDeep(plan, node.right) : null
+      };
+    }
+
+    function cloneSandboxRoot(rootId) {
+      const plan = getActivePlan();
+      const idx = plan.customRoots.findIndex(r => r.id === rootId);
+      if (idx === -1) return;
+      const cloned = cloneSandboxTreeDeep(plan, plan.customRoots[idx]);
+      plan.customRoots.splice(idx + 1, 0, cloned);
+      saveState();
+      renderAll();
+      showToast(`已复制「${cloned.title}」`);
+    }
+
+    function deleteSandboxRoot(rootId) {
+      const plan = getActivePlan();
+      plan._customInitialized = true;
+      plan.customRoots = plan.customRoots.filter(r => r.id !== rootId);
+      if (plan.targetNodeId === rootId) plan.targetNodeId = 'root';
+      saveState();
+      renderAll();
+      showToast('已移除卡片');
+    }
+
+    function clearSandbox() {
+      const plan = getActivePlan();
+      plan._customInitialized = true;
+      plan.customRoots = [];
+      plan.targetNodeId = 'root';
+      saveState();
+      renderAll();
+      showToast('已清空工作台');
+    }
+
+    function findNodeInForest(roots, id) {
+      for (const r of (roots || [])) {
+        const found = findNodeById(r, id);
+        if (found) return found;
+      }
+      return null;
+    }
+
+    // =========================================================================
+    // 3. 递归算价引擎（支持任意节点设为目标终点 + 直购与自孵差价对比 + 自由拖拽树）
     // =========================================================================
     function collectSubtreeIds(node, set) {
       if (!node) return;
@@ -1955,21 +2578,19 @@
     }
 
     function evaluatePlan(plan) {
-      const tree = buildTree(plan.preset);
-      const targetNode = findNodeById(tree, plan.targetNodeId) || tree;
-      const targetId = targetNode.id;
-      const inTargetSet = new Set();
-      collectSubtreeIds(targetNode, inTargetSet);
-
+      const isCustom = plan.preset === 'custom';
       const cache = {};
       const byV = {
         target_hp: { lCnt:0, rCnt:0, cost:0 },
         hp:        { lCnt:0, rCnt:0, cost:0 },
         atk:       { lCnt:0, rCnt:0, cost:0 },
         def:       { lCnt:0, rCnt:0, cost:0 },
+        spatk:     { lCnt:0, rCnt:0, cost:0 },
         spdef:     { lCnt:0, rCnt:0, cost:0 },
         spd:       { lCnt:0, rCnt:0, cost:0 },
-        nature0:   { lCnt:0, rCnt:0, cost:0 }
+        nature0:   { lCnt:0, rCnt:0, cost:0 },
+        blank0:    { lCnt:0, rCnt:0, cost:0 },
+        multi:     { lCnt:0, rCnt:0, cost:0 }
       };
       const byMon = {};
       let directBuyCount = 0;
@@ -1979,6 +2600,37 @@
         if (!byMon[n]) byMon[n] = { count: 0, cost: 0 };
         byMon[n].count += 1;
         byMon[n].cost += cost;
+      }
+
+      let tree = null;
+      let customRoots = [];
+      let targetNode = null;
+      let targetId = 'root';
+      const inTargetSet = new Set();
+
+      if (isCustom) {
+        ensureCustomRoots(plan);
+        customRoots = plan.customRoots;
+        customRoots.forEach(r => syncSandboxLevels(r));
+        const specificTarget = plan.targetNodeId && plan.targetNodeId !== 'root'
+          ? findNodeInForest(customRoots, plan.targetNodeId)
+          : null;
+        if (specificTarget) {
+          targetNode = specificTarget;
+          targetId = specificTarget.id;
+          collectSubtreeIds(specificTarget, inTargetSet);
+        } else {
+          targetId = 'root';
+          targetNode = customRoots.length === 1
+            ? { id: 'root', title: customRoots[0].title }
+            : { id: 'root', title: customRoots.length ? `自由工作台 (${customRoots.length} 组)` : '空工作台' };
+          customRoots.forEach(r => collectSubtreeIds(r, inTargetSet));
+        }
+      } else {
+        tree = buildTree(plan.preset);
+        targetNode = findNodeById(tree, plan.targetNodeId) || tree;
+        targetId = targetNode.id;
+        collectSubtreeIds(targetNode, inTargetSet);
       }
 
       function walk(node, pruned) {
@@ -2067,11 +2719,45 @@
         return cache[node.id];
       }
 
+      if (isCustom) {
+        customRoots.forEach(r => walk(r, false));
+        let sum = { subtotal: 0, monCost: 0, monCnt: 0, ringCnt: 0, stoneCnt: 0, itemCost: 0, genderCnt: 0, genderCost: 0 };
+        if (targetId !== 'root' && cache[targetId]) {
+          sum = cache[targetId];
+        } else {
+          customRoots.forEach(r => {
+            const c = cache[r.id];
+            if (!c) return;
+            sum.subtotal += c.subtotal;
+            sum.monCost += c.monCost;
+            sum.monCnt += c.monCnt;
+            sum.ringCnt += c.ringCnt;
+            sum.stoneCnt += c.stoneCnt;
+            sum.itemCost += c.itemCost;
+            sum.genderCnt += c.genderCnt;
+            sum.genderCost += c.genderCost;
+          });
+        }
+        return {
+          isCustom: true, tree: null, customRoots, cache, targetNode, targetId, inTargetSet,
+          total: sum.subtotal,
+          monCost: sum.monCost,
+          monCnt: sum.monCnt,
+          ringCnt: sum.ringCnt,
+          stoneCnt: sum.stoneCnt,
+          itemCost: sum.itemCost,
+          genderCnt: sum.genderCnt,
+          genderCost: sum.genderCost,
+          directBuyCount,
+          byV, byMon
+        };
+      }
+
       walk(tree, false);
       const tRes = cache[targetId];
 
       return {
-        tree, cache, targetNode, targetId, inTargetSet,
+        isCustom: false, tree, customRoots: [], cache, targetNode, targetId, inTargetSet,
         total: tRes.subtotal,
         monCost: tRes.monCost,
         monCnt: tRes.monCnt,
@@ -2093,7 +2779,9 @@
       const ev = evaluatePlan(plan);
 
       const isRootTarget = ev.targetId === 'root';
-      document.getElementById('kpi-target-title').textContent = isRootTarget ? '当前目标总成本' : `目标：${ev.targetNode.title}`;
+      document.getElementById('kpi-target-title').textContent = isRootTarget
+        ? (ev.isCustom ? ev.targetNode.title : '当前目标总成本')
+        : `目标：${ev.targetNode.title}`;
       document.getElementById('btn-reset-target').style.display = isRootTarget ? 'none' : 'inline-flex';
       document.getElementById('kpi-preset-tag').textContent = PRESET_META[plan.preset].short;
       document.getElementById('kpi-total').textContent = `¥ ${fmt(ev.total)}`;
@@ -2114,11 +2802,11 @@
 
       // 更新成品横幅小计与左右树 Tab 小计
       const rootTotalEl = document.getElementById('final-total-inline');
-      if (rootTotalEl) rootTotalEl.textContent = `¥ ${fmt(ev.cache['root']?.subtotal || 0)}`;
+      if (rootTotalEl && ev.cache['root']) rootTotalEl.textContent = `¥ ${fmt(ev.cache['root'].subtotal || 0)}`;
       const tabL = document.getElementById('subtab-left-sum');
       const tabR = document.getElementById('subtab-right-sum');
-      if (tabL && ev.tree.left) tabL.textContent = `¥ ${fmt(ev.cache[ev.tree.left.id]?.subtotal || 0)}`;
-      if (tabR && ev.tree.right) tabR.textContent = `¥ ${fmt(ev.cache[ev.tree.right.id]?.subtotal || 0)}`;
+      if (tabL && ev.tree && ev.tree.left) tabL.textContent = `¥ ${fmt(ev.cache[ev.tree.left.id]?.subtotal || 0)}`;
+      if (tabR && ev.tree && ev.tree.right) tabR.textContent = `¥ ${fmt(ev.cache[ev.tree.right.id]?.subtotal || 0)}`;
 
       // 实时刷新每一个节点的累计金额、微缩明细、直购差价与母方继承 placeholder
       Object.entries(ev.cache).forEach(([nid, info]) => {
@@ -2133,8 +2821,14 @@
           const s = plan.nodes[nid];
           const isLeaf = el.dataset.leaf === '1';
           if (isLeaf) {
-            const itemCost = el.dataset.itemtype === 'everstone' ? plan.config.stonePrice : plan.config.ringPrice;
-            el.innerHTML = `<span>持 ${el.dataset.itemtag} · ¥${fmtK(itemCost)}</span>`;
+            if (el.dataset.itemtype === 'none') {
+              el.innerHTML = el.dataset.itemtag === '待合成'
+                ? `<span>拖到另一张卡即可合成</span>`
+                : `<span>无需携带道具 · ¥0</span>`;
+            } else {
+              const itemCost = el.dataset.itemtype === 'everstone' ? plan.config.stonePrice : plan.config.ringPrice;
+              el.innerHTML = `<span>持 ${el.dataset.itemtag} · ¥${fmtK(itemCost)}</span>`;
+            }
           } else if (s && s.mode === 'buy') {
             if (info.diffVsBreed <= 0) {
               el.innerHTML = `<span class="diff-badge-save">比自孵省 ¥${fmt(Math.abs(info.diffVsBreed))}</span>`;
@@ -2157,6 +2851,13 @@
       applyTheme();
       const plan = getActivePlan();
 
+      // 同步 treeMode 与 preset 的一致性
+      if (plan.preset === 'custom') {
+        state.treeMode = 'sandbox';
+      } else if (state.treeMode === 'sandbox') {
+        state.treeMode = 'horizontal';
+      }
+
       // 顶部导航
       document.getElementById('nav-plan-select').innerHTML = state.plans
         .map(p => `<option value="${p.id}" ${p.id === plan.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('');
@@ -2178,11 +2879,15 @@
       document.getElementById('preset-select').value = plan.preset;
       document.getElementById('tree-mode-h').className = state.treeMode === 'horizontal' ? 'active' : '';
       document.getElementById('tree-mode-v').className = state.treeMode === 'vertical' ? 'active' : '';
+      document.getElementById('tree-mode-s').className = state.treeMode === 'sandbox' ? 'active' : '';
       document.getElementById('horizontal-workspace').style.display = state.treeMode === 'horizontal' ? 'block' : 'none';
       document.getElementById('vertical-workspace').style.display = state.treeMode === 'vertical' ? 'block' : 'none';
+      document.getElementById('sandbox-workspace').style.display = state.treeMode === 'sandbox' ? 'flex' : 'none';
 
       const ev = evaluatePlan(plan);
-      if (state.treeMode === 'horizontal') {
+      if (state.treeMode === 'sandbox') {
+        renderSandboxWorkspace(plan, ev);
+      } else if (state.treeMode === 'horizontal') {
         renderHorizontalTree(plan, ev);
       } else {
         renderVerticalTree(plan, ev);
@@ -2191,12 +2896,14 @@
     }
 
     // 生成单个节点卡片 HTML
-    function buildNodeCardHTML(plan, node, cache, isCompact = false, targetId = 'root') {
+    function buildNodeCardHTML(plan, node, cache, isCompact = false, targetId = 'root', sandboxOpts = null) {
       const s = getOrInitNode(plan, node);
       const calc = cache[node.id];
       const isLeaf = !node.left && !node.right;
       const isBuy = isLeaf || s.mode === 'buy';
       const isTarget = node.id === targetId;
+      const isSandbox = !!sandboxOpts;
+      const isSandboxRoot = !!(sandboxOpts && sandboxOpts.isRoot);
 
       const tagCls = node.itemType === 'everstone' ? 'tag-nature' : (node.isTargetLine ? 'tag-target' : '');
       const cardCls = [
@@ -2205,7 +2912,8 @@
         (!isLeaf && isBuy) ? 'is-direct-buy' : '',
         calc.pruned ? 'is-pruned' : '',
         !calc.inTarget ? 'is-non-target' : '',
-        isTarget ? 'is-target-node' : ''
+        isTarget ? 'is-target-node' : '',
+        isSandboxRoot ? 'is-draggable-root sandbox-drop-target' : ''
       ].filter(Boolean).join(' ');
 
       const topRight = isLeaf
@@ -2229,7 +2937,11 @@
               <input type="number" class="tabular" min="0" step="500" value="${s.price || ''}" placeholder="0"
                 oninput="onNodePriceInput('${node.id}', this.value)" />
             </div>
-            ${!isLeaf ? `<span class="node-tag tag-buy">${node.itemTag}</span>` : `<span class="node-tag ${tagCls}">${node.itemTag}</span>`}
+            ${!isLeaf
+              ? (node.itemType !== 'none' ? `<span class="node-tag tag-buy">${node.itemTag}</span>` : `<span class="node-tag tag-buy">直购</span>`)
+              : (node.itemType !== 'none'
+                  ? `<span class="node-tag ${tagCls}">${node.itemTag}</span>`
+                  : `<span class="node-tag">${node.itemTag === '待合成' ? '可拖拽' : '无道具'}</span>`)}
           </div>
         `;
       } else {
@@ -2241,7 +2953,7 @@
               <span class="ios-track"></span>
               <span>锁性别${s.lockGender ? ` ¥${fmtK(gFee)}` : ''}</span>
             </label>
-            ${node.side !== 'root' ? `<span class="node-tag ${tagCls}">${node.itemTag}</span>` : ''}
+            ${node.side !== 'root' && node.itemType !== 'none' ? `<span class="node-tag ${tagCls}">${node.itemTag}</span>` : ''}
           </div>
         `;
       }
@@ -2249,8 +2961,14 @@
       const costLabel = isLeaf ? '买入金额' : (isBuy ? '直购金额' : '当前累计');
       let costSubHTML = '';
       if (isLeaf) {
-        const itemCost = node.itemType === 'everstone' ? plan.config.stonePrice : plan.config.ringPrice;
-        costSubHTML = `<span>持 ${node.itemTag} · ¥${fmtK(itemCost)}</span>`;
+        if (node.itemType === 'none') {
+          costSubHTML = node.itemTag === '待合成'
+            ? `<span>拖到另一张卡即可合成</span>`
+            : `<span>无需携带道具 · ¥0</span>`;
+        } else {
+          const itemCost = node.itemType === 'everstone' ? plan.config.stonePrice : plan.config.ringPrice;
+          costSubHTML = `<span>持 ${node.itemTag} · ¥${fmtK(itemCost)}</span>`;
+        }
       } else if (isBuy) {
         costSubHTML = calc.diffVsBreed <= 0
           ? `<span class="diff-badge-save">比自孵省 ¥${fmt(Math.abs(calc.diffVsBreed))}</span>`
@@ -2259,11 +2977,34 @@
         costSubHTML = `<span class="tabular">素材 ¥${fmtK(calc.monCost)} · 道具 ¥${fmtK(calc.itemCost)}${calc.genderCost > 0 ? ` · 锁性 ¥${fmtK(calc.genderCost)}` : ''}</span>`;
       }
 
+      // 自由拖拽模式的快捷工具条（拆分/互换父母/复制/删除）
+      let sandboxToolsHTML = '';
+      if (isSandbox) {
+        const btns = [];
+        if (!isLeaf) {
+          btns.push(`<button class="mini-tool-btn" onclick="swapSandboxParents('${node.id}')" title="互换母方与公方（改变遗传种族）">⇄ 换父母</button>`);
+        }
+        if (isSandboxRoot) {
+          if (!isLeaf) {
+            btns.push(`<button class="mini-tool-btn" onclick="splitSandboxNode('${node.id}')" title="拆分为两张独立素材卡">拆分</button>`);
+          }
+          btns.push(`<button class="mini-tool-btn" onclick="cloneSandboxRoot('${node.id}')" title="复制一份相同卡片">复制</button>`);
+          btns.push(`<button class="mini-tool-btn danger" onclick="deleteSandboxRoot('${node.id}')" title="移除此卡片">删除</button>`);
+        }
+        if (btns.length) {
+          sandboxToolsHTML = `<div class="sandbox-card-tools">${btns.join('')}</div>`;
+        }
+      }
+
+      const rootAttr = isSandboxRoot ? `data-root-id="${node.id}"` : '';
+      const gripHTML = isSandboxRoot ? `<span class="drag-grip" title="按住拖动到另一张卡片上进行合成">⋮⋮</span>` : '';
+
       return `
-        <div class="${cardCls}" data-nid="${node.id}" onmouseenter="highlightLineage('${node.id}', true)" onmouseleave="highlightLineage('${node.id}', false)">
+        <div class="${cardCls}" data-nid="${node.id}" ${rootAttr} onmouseenter="highlightLineage('${node.id}', true)" onmouseleave="highlightLineage('${node.id}', false)">
           <div class="node-row-1">
             <div class="node-title-wrap">
-              <span class="node-title">${node.title}</span>
+              ${gripHTML}
+              <span class="node-title" title="${esc(node.title)}">${node.title}</span>
             </div>
             ${topRight}
           </div>
@@ -2279,8 +3020,338 @@
               ${costSubHTML}
             </div>
           </div>
+          ${sandboxToolsHTML}
         </div>
       `;
+    }
+
+    // =========================================================================
+    // 5.5 渲染自由拖拽合成工作台
+    // =========================================================================
+    function renderSandboxWorkspace(plan, ev) {
+      // 1. 渲染顶部可拖拽素材卡库
+      const dockEl = document.getElementById('sandbox-dock-chips');
+      const dockItems = [
+        ...STAT_LIST.map(s => ({
+          key: s.key,
+          label: `1V ${s.label}`,
+          color: s.color,
+          ivs: [s.key],
+          hasNature: false
+        })),
+        {
+          key: 'nature0',
+          label: '0V 对性',
+          color: '#16A34A',
+          ivs: [],
+          hasNature: true,
+          isNature: true
+        },
+        {
+          key: 'blank0',
+          label: '0V 不对性',
+          color: '#8E8E93',
+          ivs: [],
+          hasNature: false
+        }
+      ];
+      dockEl.innerHTML = `<span style="font-size:12px; font-weight:600; color:var(--text-secondary); margin-right:2px;">拖出或点击添加</span>` +
+        dockItems.map(item => `
+          <div class="dock-chip ${item.isNature ? 'dock-chip-nature' : ''}"
+               data-dock-ivs="${item.ivs.join(',')}"
+               data-dock-nature="${item.hasNature ? '1' : '0'}"
+               data-dock-label="${item.label}"
+               title="按住拖到画布或另一张卡上合成；点击直接添加">
+            <span class="dock-dot" style="background:${item.color};"></span>
+            <span>${item.label}</span>
+          </div>
+        `).join('');
+
+      // 2. 渲染画布上所有独立的根卡片 / 已合成树
+      const wrap = document.getElementById('sandbox-trees-wrap');
+      const roots = ev.customRoots || [];
+      if (roots.length === 0) {
+        wrap.innerHTML = `
+          <div class="sandbox-empty">
+            <div style="font-size:15px; font-weight:600; color:var(--text-primary);">工作台暂无素材卡</div>
+            <div style="font-size:13px;">点击或拖拽上方的「1V 攻击」「1V 速度」等素材卡到此处，然后把两张卡拖到一起即可合成 2V！</div>
+            <button class="btn btn-primary btn-sm" style="margin-top:4px;" onclick="seedQuick2vDemo()">快速放入「1V 攻击」+「1V 速度」</button>
+          </div>
+        `;
+        return;
+      }
+
+      const edgesByRoot = [];
+      wrap.innerHTML = roots.map(root => {
+        const isSingleLeaf = !root.left && !root.right;
+        if (isSingleLeaf) {
+          return `
+            <div class="sandbox-tree-box is-single-leaf">
+              ${buildNodeCardHTML(plan, root, ev.cache, false, ev.targetId, { isRoot: true })}
+            </div>
+          `;
+        }
+
+        // 多层树：按 level 从左到右分列渲染
+        const colsMap = new Map();
+        const edges = [];
+        function collect(node) {
+          if (!colsMap.has(node.level)) colsMap.set(node.level, []);
+          colsMap.get(node.level).push(node);
+          if (node.left) {
+            edges.push({ from: node.left.id, to: node.id, pruned: ev.cache[node.left.id]?.pruned });
+            collect(node.left);
+          }
+          if (node.right) {
+            edges.push({ from: node.right.id, to: node.id, pruned: ev.cache[node.right.id]?.pruned });
+            collect(node.right);
+          }
+        }
+        collect(root);
+        edgesByRoot.push({ rootId: root.id, edges });
+
+        const sortedLevels = Array.from(colsMap.keys()).sort((a, b) => a - b);
+        const rootCalc = ev.cache[root.id];
+
+        return `
+          <div class="sandbox-tree-box">
+            <div class="sandbox-tree-head">
+              <div style="display:flex; align-items:center; gap:8px;">
+                <span style="font-size:13px; font-weight:700;">${esc(root.title)}</span>
+                <span class="tabular" style="font-size:12px; color:var(--text-secondary);">小计 ¥ ${fmt(rootCalc?.subtotal || 0)}</span>
+              </div>
+              <span style="font-size:11px; color:var(--text-tertiary);">可拖起右侧成品卡继续与其它卡片合成</span>
+            </div>
+            <div class="sandbox-tree-scroll">
+              <div class="sandbox-tree-stage" data-sandbox-stage="${root.id}">
+                <svg class="sandbox-tree-svg" data-sandbox-svg="${root.id}"></svg>
+                ${sortedLevels.map((lv, idx) => {
+                  const nodes = colsMap.get(lv);
+                  const colLabel = lv === 1 ? '基础素材' : (idx === sortedLevels.length - 1 ? '当前成品（可继续拖拽）' : `第 ${lv} 阶合成`);
+                  return `
+                    <div class="h-tree-col">
+                      <div class="h-col-header">${colLabel}</div>
+                      <div style="flex:1; display:flex; flex-direction:column; justify-content:space-around; gap:10px;">
+                        ${nodes.map(n => buildNodeCardHTML(plan, n, ev.cache, false, ev.targetId, { isRoot: n.id === root.id })).join('')}
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      requestAnimationFrame(() => {
+        edgesByRoot.forEach(({ rootId, edges }) => drawSandboxEdges(rootId, edges));
+      });
+    }
+
+    function drawSandboxEdges(rootId, edges) {
+      const stage = document.querySelector(`.sandbox-tree-stage[data-sandbox-stage="${rootId}"]`);
+      const svg = document.querySelector(`.sandbox-tree-svg[data-sandbox-svg="${rootId}"]`);
+      if (!stage || !svg) return;
+      const sRect = stage.getBoundingClientRect();
+      svg.setAttribute('width', stage.scrollWidth);
+      svg.setAttribute('height', stage.scrollHeight);
+
+      let paths = '';
+      edges.forEach(e => {
+        const fromEl = stage.querySelector(`.node-card[data-nid="${e.from}"]`);
+        const toEl = stage.querySelector(`.node-card[data-nid="${e.to}"]`);
+        if (!fromEl || !toEl) return;
+        const fR = fromEl.getBoundingClientRect();
+        const tR = toEl.getBoundingClientRect();
+        const x1 = fR.right - sRect.left;
+        const y1 = fR.top + fR.height / 2 - sRect.top;
+        const x2 = tR.left - sRect.left;
+        const y2 = tR.top + tR.height / 2 - sRect.top;
+        const cx = (x1 + x2) / 2;
+        const dash = e.pruned ? 'stroke-dasharray="4 4" opacity="0.4"' : '';
+        paths += `<path class="tree-edge" data-from="${e.from}" data-to="${e.to}" d="M ${x1} ${y1} C ${cx} ${y1}, ${cx} ${y2}, ${x2} ${y2}" fill="none" stroke="var(--line-tree)" stroke-width="1.6" ${dash} />`;
+      });
+      svg.innerHTML = paths;
+    }
+
+    function seedQuick2vDemo() {
+      const plan = getActivePlan();
+      plan._customInitialized = false;
+      plan.customRoots = [];
+      ensureCustomRoots(plan);
+      saveState();
+      renderAll();
+      showToast('已放入「1V 攻击」与「1V 速度」，拖动重叠即可合成 2V');
+    }
+
+    // =========================================================================
+    // 5.6 Pointer Events 自由拖拽引擎（兼容鼠标与触屏，不干扰输入框）
+    // =========================================================================
+    function initSandboxDragSystem() {
+      let dragState = null;
+
+      function cleanupDragVisuals() {
+        if (dragState) {
+          if (dragState.ghostEl) dragState.ghostEl.remove();
+          if (dragState.previewEl) dragState.previewEl.remove();
+          if (dragState.sourceEl) dragState.sourceEl.classList.remove('is-dragging-source');
+        }
+        document.querySelectorAll('.drop-valid, .drop-invalid').forEach(el => {
+          el.classList.remove('drop-valid', 'drop-invalid');
+        });
+        const canvas = document.getElementById('sandbox-canvas');
+        if (canvas) canvas.classList.remove('canvas-drop-active');
+      }
+
+      document.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0 && e.pointerType === 'mouse') return;
+        if (state.treeMode !== 'sandbox' || state.mainTab !== 'plan') return;
+        if (e.target.closest('input, button, label, select')) return;
+
+        const dockChip = e.target.closest('.dock-chip');
+        if (dockChip) {
+          const ivs = dockChip.dataset.dockIvs ? dockChip.dataset.dockIvs.split(',').filter(Boolean) : [];
+          const hasNature = dockChip.dataset.dockNature === '1';
+          dragState = {
+            kind: 'dock',
+            spec: { ivs, hasNature, title: dockChip.dataset.dockLabel },
+            startX: e.clientX,
+            startY: e.clientY,
+            started: false,
+            sourceEl: dockChip,
+            ghostEl: null,
+            previewEl: null,
+            hoverRootId: null,
+            overCanvas: false
+          };
+          return;
+        }
+
+        const rootCard = e.target.closest('.node-card.is-draggable-root');
+        if (rootCard && rootCard.dataset.rootId) {
+          const plan = getActivePlan();
+          const rootNode = plan.customRoots.find(r => r.id === rootCard.dataset.rootId);
+          if (!rootNode) return;
+          dragState = {
+            kind: 'root',
+            rootId: rootNode.id,
+            spec: { ivs: rootNode.ivs || [], hasNature: !!rootNode.hasNature, title: rootNode.title },
+            startX: e.clientX,
+            startY: e.clientY,
+            started: false,
+            sourceEl: rootCard,
+            ghostEl: null,
+            previewEl: null,
+            hoverRootId: null,
+            overCanvas: false
+          };
+        }
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        if (!dragState) return;
+        const dx = e.clientX - dragState.startX;
+        const dy = e.clientY - dragState.startY;
+
+        if (!dragState.started) {
+          if (Math.hypot(dx, dy) < 6) return;
+          dragState.started = true;
+          if (dragState.kind === 'root' && dragState.sourceEl) {
+            dragState.sourceEl.classList.add('is-dragging-source');
+          }
+          const ghost = document.createElement('div');
+          ghost.className = 'drag-ghost';
+          ghost.innerHTML = `<span style="color:var(--accent-blue);">✦</span><span>${esc(dragState.spec.title)}</span>`;
+          document.body.appendChild(ghost);
+          dragState.ghostEl = ghost;
+
+          const preview = document.createElement('div');
+          preview.className = 'drop-preview-pill';
+          preview.style.display = 'none';
+          document.body.appendChild(preview);
+          dragState.previewEl = preview;
+        }
+
+        dragState.ghostEl.style.left = `${e.clientX}px`;
+        dragState.ghostEl.style.top = `${e.clientY}px`;
+
+        // 命中检测目标素材卡
+        const plan = getActivePlan();
+        let hitCard = null;
+        document.querySelectorAll('.sandbox-drop-target[data-root-id]').forEach(cardEl => {
+          cardEl.classList.remove('drop-valid', 'drop-invalid');
+          if (dragState.kind === 'root' && cardEl.dataset.rootId === dragState.rootId) return;
+          const r = cardEl.getBoundingClientRect();
+          if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) {
+            hitCard = cardEl;
+          }
+        });
+
+        const canvas = document.getElementById('sandbox-canvas');
+        if (hitCard) {
+          if (canvas) canvas.classList.remove('canvas-drop-active');
+          const targetId = hitCard.dataset.rootId;
+          dragState.hoverRootId = targetId;
+          dragState.overCanvas = false;
+          const targetNode = plan.customRoots.find(r => r.id === targetId);
+          if (targetNode) {
+            const check = checkFusion(targetNode, dragState.spec);
+            const r = hitCard.getBoundingClientRect();
+            dragState.previewEl.style.display = 'block';
+            dragState.previewEl.style.left = `${r.left + r.width / 2}px`;
+            dragState.previewEl.style.top = `${r.top - 8}px`;
+            if (check.ok) {
+              hitCard.classList.add('drop-valid');
+              dragState.previewEl.className = 'drop-preview-pill valid';
+              dragState.previewEl.textContent = `松手合成 → ${check.title}`;
+            } else {
+              hitCard.classList.add('drop-invalid');
+              dragState.previewEl.className = 'drop-preview-pill invalid';
+              dragState.previewEl.textContent = check.reason;
+            }
+          }
+        } else {
+          dragState.hoverRootId = null;
+          dragState.previewEl.style.display = 'none';
+          if (dragState.kind === 'dock' && canvas) {
+            const cr = canvas.getBoundingClientRect();
+            const inside = e.clientX >= cr.left && e.clientX <= cr.right && e.clientY >= cr.top && e.clientY <= cr.bottom;
+            dragState.overCanvas = inside;
+            canvas.classList.toggle('canvas-drop-active', inside);
+          }
+        }
+      });
+
+      window.addEventListener('pointerup', () => {
+        if (!dragState) return;
+        const st = dragState;
+        cleanupDragVisuals();
+        dragState = null;
+
+        if (!st.started) {
+          // 轻点 Dock 标签直接添加一张新素材卡
+          if (st.kind === 'dock') {
+            addDockCardToSandbox(st.spec);
+          }
+          return;
+        }
+
+        if (st.hoverRootId) {
+          if (st.kind === 'root') {
+            fuseSandboxRoots(st.hoverRootId, st.rootId);
+          } else if (st.kind === 'dock') {
+            fuseDockOntoRoot(st.hoverRootId, st.spec);
+          }
+        } else if (st.kind === 'dock' && st.overCanvas) {
+          addDockCardToSandbox(st.spec);
+        }
+      });
+
+      window.addEventListener('pointercancel', () => {
+        if (!dragState) return;
+        cleanupDragVisuals();
+        dragState = null;
+      });
     }
 
     // 渲染层级精编视图（左→右 水平流 + SVG 贝塞尔曲线）
@@ -2456,22 +3527,33 @@
       const st = getStatLabels(plan.preset);
 
       if (state.statsTab === 'v') {
-        const rows = [
-          { label: `1V 目标母 (${st.s1})`, d: ev.byV.target_hp },
-          { label: `1V 普通母 (${st.s1})`, d: ev.byV.hp },
-          { label: `1V ${st.s2}公`, d: ev.byV.atk },
-          { label: `1V ${st.s3}公`, d: ev.byV.def },
-          { label: `1V ${st.s5}公`, d: ev.byV.spdef },
-          { label: `1V ${st.s6}公`, d: ev.byV.spd },
-          { label: `0V 对性公`, d: ev.byV.nature0 }
-        ].filter(r => r.d.lCnt + r.d.rCnt > 0);
+        const rows = plan.preset === 'custom'
+          ? [
+              { label: '1V HP 素材', d: ev.byV.hp },
+              { label: '1V 攻击素材', d: ev.byV.atk },
+              { label: '1V 防御素材', d: ev.byV.def },
+              { label: '1V 特攻素材', d: ev.byV.spatk },
+              { label: '1V 特防素材', d: ev.byV.spdef },
+              { label: '1V 速度素材', d: ev.byV.spd },
+              { label: '0V 对性素材', d: ev.byV.nature0 },
+              { label: '0V 不对性素材', d: ev.byV.blank0 },
+              { label: '自定义多V素材', d: ev.byV.multi }
+            ].filter(r => r.d.lCnt + r.d.rCnt > 0)
+          : [
+              { label: `1V 目标母 (${st.s1})`, d: ev.byV.target_hp },
+              { label: `1V 普通母 (${st.s1})`, d: ev.byV.hp },
+              { label: `1V ${st.s2}公`, d: ev.byV.atk },
+              { label: `1V ${st.s3}公`, d: ev.byV.def },
+              { label: `1V ${st.s5}公`, d: ev.byV.spdef },
+              { label: `1V ${st.s6}公`, d: ev.byV.spd },
+              { label: `0V 对性公`, d: ev.byV.nature0 }
+            ].filter(r => r.d.lCnt + r.d.rCnt > 0);
 
         table.innerHTML = `
           <thead>
             <tr>
               <th>素材个体类型</th>
-              <th class="center">左树数量</th>
-              <th class="center">右树数量</th>
+              ${plan.preset === 'custom' ? '' : '<th class="center">左树数量</th><th class="center">右树数量</th>'}
               <th class="center">合计数量</th>
               <th class="num">小计金额</th>
             </tr>
@@ -2480,12 +3562,11 @@
             ${rows.length ? rows.map(r => `
               <tr>
                 <td style="font-weight:500;">${r.label}</td>
-                <td class="center tabular" style="color:var(--text-secondary);">${r.d.lCnt || '—'}</td>
-                <td class="center tabular" style="color:var(--text-secondary);">${r.d.rCnt || '—'}</td>
+                ${plan.preset === 'custom' ? '' : `<td class="center tabular" style="color:var(--text-secondary);">${r.d.lCnt || '—'}</td><td class="center tabular" style="color:var(--text-secondary);">${r.d.rCnt || '—'}</td>`}
                 <td class="center tabular" style="font-weight:600;">×${r.d.lCnt + r.d.rCnt}</td>
                 <td class="num">¥ ${fmt(r.d.cost)}</td>
               </tr>
-            `).join('') : `<tr><td colspan="5" class="center" style="color:var(--text-tertiary); padding:24px;">当前全部通过直购完成，无需底层 1V 素材</td></tr>`}
+            `).join('') : `<tr><td colspan="${plan.preset === 'custom' ? 3 : 5}" class="center" style="color:var(--text-tertiary); padding:24px;">当前无底层素材记录</td></tr>`}
           </tbody>
         `;
       } else {
@@ -2647,7 +3728,22 @@
 
     function switchMainTab(tab) { state.mainTab = tab; saveState(); renderAll(); }
     function switchTreeMode(mode) {
-      state.treeMode = mode;
+      const plan = getActivePlan();
+      if (mode === 'sandbox') {
+        if (plan.preset !== 'custom') {
+          plan.lastStandardPreset = plan.preset;
+          plan.preset = 'custom';
+          plan.targetNodeId = 'root';
+        }
+        ensureCustomRoots(plan);
+        state.treeMode = 'sandbox';
+      } else {
+        if (plan.preset === 'custom') {
+          plan.preset = plan.lastStandardPreset || '5v_atk';
+          plan.targetNodeId = 'root';
+        }
+        state.treeMode = mode;
+      }
       saveState();
       renderAll();
       if (mode === 'vertical') setTimeout(fitFullTree, 40);
@@ -2658,14 +3754,26 @@
       cancelNavRename();
       cancelHeroRename();
       state.activePlanId = id;
+      const plan = getActivePlan();
+      if (plan.preset === 'custom') state.treeMode = 'sandbox';
+      else if (state.treeMode === 'sandbox') state.treeMode = 'horizontal';
       saveState();
       renderAll();
     }
     function changePreset(preset) {
       const plan = getActivePlan();
-      plan.preset = preset;
-      plan.targetNodeId = 'root';
-      state.subtreeSide = 'left';
+      if (preset === 'custom') {
+        if (plan.preset !== 'custom') plan.lastStandardPreset = plan.preset;
+        plan.preset = 'custom';
+        plan.targetNodeId = 'root';
+        ensureCustomRoots(plan);
+        state.treeMode = 'sandbox';
+      } else {
+        plan.preset = preset;
+        plan.targetNodeId = 'root';
+        state.subtreeSide = 'left';
+        if (state.treeMode === 'sandbox') state.treeMode = 'horizontal';
+      }
       saveState();
       renderAll();
       showToast(`已切换模板：${PRESET_META[preset].short}`);
@@ -2674,7 +3782,6 @@
     function applyGenderStrategy(strategy) {
       if (!strategy) return;
       const plan = getActivePlan();
-      const tree = buildTree(plan.preset);
       const walk = (n) => {
         if (n.left || n.right) {
           const s = getOrInitNode(plan, n);
@@ -2686,7 +3793,12 @@
         if (n.left) walk(n.left);
         if (n.right) walk(n.right);
       };
-      walk(tree);
+      if (plan.preset === 'custom') {
+        ensureCustomRoots(plan);
+        plan.customRoots.forEach(r => walk(r));
+      } else {
+        walk(buildTree(plan.preset));
+      }
       document.getElementById('gender-strategy-select').value = '';
       saveState();
       renderAll();
@@ -2749,32 +3861,43 @@
       const plan = getActivePlan();
       const ev = evaluatePlan(plan);
       const st = getStatLabels(plan.preset);
-      const rows = [
-        { k:'target_hp', label:`1V 目标母 (${st.s1})`, cnt: ev.byV.target_hp.lCnt + ev.byV.target_hp.rCnt },
-        { k:'hp',        label:`1V 普通母 (${st.s1})`, cnt: ev.byV.hp.lCnt + ev.byV.hp.rCnt },
-        { k:'atk',       label:`1V ${st.s2}公`, cnt: ev.byV.atk.lCnt + ev.byV.atk.rCnt },
-        { k:'def',       label:`1V ${st.s3}公`, cnt: ev.byV.def.lCnt + ev.byV.def.rCnt },
-        { k:'spdef',     label:`1V ${st.s5}公`, cnt: ev.byV.spdef.lCnt + ev.byV.spdef.rCnt },
-        { k:'spd',       label:`1V ${st.s6}公`, cnt: ev.byV.spd.lCnt + ev.byV.spd.rCnt },
-        { k:'nature0',   label:`0V 对性公`, cnt: ev.byV.nature0.lCnt + ev.byV.nature0.rCnt }
-      ].filter(r => r.cnt > 0);
+      const rows = plan.preset === 'custom'
+        ? [
+            { k:'hp',      label:'1V HP 素材',   cnt: ev.byV.hp.lCnt + ev.byV.hp.rCnt },
+            { k:'atk',     label:'1V 攻击素材', cnt: ev.byV.atk.lCnt + ev.byV.atk.rCnt },
+            { k:'def',     label:'1V 防御素材', cnt: ev.byV.def.lCnt + ev.byV.def.rCnt },
+            { k:'spatk',   label:'1V 特攻素材', cnt: ev.byV.spatk.lCnt + ev.byV.spatk.rCnt },
+            { k:'spdef',   label:'1V 特防素材', cnt: ev.byV.spdef.lCnt + ev.byV.spdef.rCnt },
+            { k:'spd',     label:'1V 速度素材', cnt: ev.byV.spd.lCnt + ev.byV.spd.rCnt },
+            { k:'nature0', label:'0V 对性素材', cnt: ev.byV.nature0.lCnt + ev.byV.nature0.rCnt },
+            { k:'blank0',  label:'0V 不对性素材', cnt: ev.byV.blank0.lCnt + ev.byV.blank0.rCnt },
+            { k:'multi',   label:'自定义多V素材', cnt: ev.byV.multi.lCnt + ev.byV.multi.rCnt }
+          ].filter(r => r.cnt > 0)
+        : [
+            { k:'target_hp', label:`1V 目标母 (${st.s1})`, cnt: ev.byV.target_hp.lCnt + ev.byV.target_hp.rCnt },
+            { k:'hp',        label:`1V 普通母 (${st.s1})`, cnt: ev.byV.hp.lCnt + ev.byV.hp.rCnt },
+            { k:'atk',       label:`1V ${st.s2}公`, cnt: ev.byV.atk.lCnt + ev.byV.atk.rCnt },
+            { k:'def',       label:`1V ${st.s3}公`, cnt: ev.byV.def.lCnt + ev.byV.def.rCnt },
+            { k:'spdef',     label:`1V ${st.s5}公`, cnt: ev.byV.spdef.lCnt + ev.byV.spdef.rCnt },
+            { k:'spd',       label:`1V ${st.s6}公`, cnt: ev.byV.spd.lCnt + ev.byV.spd.rCnt },
+            { k:'nature0',   label:`0V 对性公`, cnt: ev.byV.nature0.lCnt + ev.byV.nature0.rCnt }
+          ].filter(r => r.cnt > 0);
 
-      document.getElementById('batch-tbody').innerHTML = rows.map(r => `
+      document.getElementById('batch-tbody').innerHTML = rows.length ? rows.map(r => `
         <tr>
           <td style="padding-left:8px; font-weight:500;">${r.label}</td>
           <td class="center tabular">×${r.cnt}</td>
           <td><input type="text" id="b-name-${r.k}" class="node-input" placeholder="留空不改" /></td>
           <td style="padding-right:8px;"><input type="number" id="b-price-${r.k}" class="node-input tabular" min="0" step="500" placeholder="留空不改" /></td>
         </tr>
-      `).join('');
+      `).join('') : `<tr><td colspan="4" class="center" style="color:var(--text-tertiary); padding:20px;">当前没有可批量填充的素材节点</td></tr>`;
       openModal('modal-batch');
     }
 
     function applyBatchFill() {
       const plan = getActivePlan();
       const ev = evaluatePlan(plan);
-      const tree = ev.tree;
-      const keys = ['target_hp','hp','atk','def','spdef','spd','nature0'];
+      const keys = ['target_hp','hp','atk','def','spatk','spdef','spd','nature0','blank0','multi'];
       const map = {};
       keys.forEach(k => {
         const nEl = document.getElementById(`b-name-${k}`);
@@ -2801,11 +3924,49 @@
         if (n.left) walk(n.left);
         if (n.right) walk(n.right);
       };
-      walk(tree);
+      if (plan.preset === 'custom') {
+        ev.customRoots.forEach(r => walk(r));
+      } else {
+        walk(ev.tree);
+      }
       saveState();
       closeModal('modal-batch');
       renderAll();
       showToast(`已批量更新 ${count} 个素材节点`);
+    }
+
+    // 自定义多V素材卡弹窗逻辑
+    let customCardSelectedStats = new Set(['atk', 'spd']);
+
+    function openCustomCardModal() {
+      customCardSelectedStats = new Set(['atk', 'spd']);
+      document.getElementById('custom-card-nature').checked = false;
+      document.getElementById('custom-card-name').value = '';
+      document.getElementById('custom-card-price').value = '';
+      renderCustomStatGrid();
+      openModal('modal-custom-card');
+    }
+
+    function renderCustomStatGrid() {
+      document.getElementById('custom-stat-grid').innerHTML = STAT_LIST.map(s => `
+        <button type="button" class="stat-toggle-pill ${customCardSelectedStats.has(s.key) ? 'active' : ''}"
+          onclick="toggleCustomStat('${s.key}')">${s.label}</button>
+      `).join('');
+    }
+
+    function toggleCustomStat(key) {
+      if (customCardSelectedStats.has(key)) customCardSelectedStats.delete(key);
+      else customCardSelectedStats.add(key);
+      renderCustomStatGrid();
+    }
+
+    function confirmAddCustomCard() {
+      const ivs = STAT_LIST.filter(s => customCardSelectedStats.has(s.key)).map(s => s.key);
+      const hasNature = document.getElementById('custom-card-nature').checked;
+      const name = document.getElementById('custom-card-name').value.trim();
+      const price = Math.max(0, Number(document.getElementById('custom-card-price').value) || 0);
+      addDockCardToSandbox({ ivs, hasNature }, name, price);
+      closeModal('modal-custom-card');
     }
 
     function openPlanModal() {
@@ -3096,15 +4257,20 @@
     }
 
     window.addEventListener('resize', () => {
-      if (state.mainTab === 'plan' && state.treeMode === 'horizontal') {
+      if (state.mainTab === 'plan') {
         const plan = getActivePlan();
-        renderHorizontalTree(plan, evaluatePlan(plan));
+        if (state.treeMode === 'horizontal') {
+          renderHorizontalTree(plan, evaluatePlan(plan));
+        } else if (state.treeMode === 'sandbox') {
+          renderSandboxWorkspace(plan, evaluatePlan(plan));
+        }
       }
     });
 
     window.addEventListener('DOMContentLoaded', () => {
       loadState();
       initFullViewportEvents();
+      initSandboxDragSystem();
       renderAll();
     });
   </script>
