@@ -1,0 +1,3112 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PokeMMO 孵蛋规划</title>
+  <style>
+    /* =========================================================================
+       1. Apple Design Tokens (Light & Dark)
+       ========================================================================= */
+    :root {
+      --bg-canvas: #F5F5F7;
+      --bg-surface: #FFFFFF;
+      --bg-surface-secondary: #F5F5F7;
+      --bg-input: #F2F2F7;
+      --bg-glass: rgba(255, 255, 255, 0.78);
+      --bg-pill-track: rgba(118, 118, 128, 0.12);
+      --bg-hover: rgba(0, 0, 0, 0.04);
+
+      --border-subtle: rgba(0, 0, 0, 0.06);
+      --border-strong: rgba(0, 0, 0, 0.12);
+      --line-tree: rgba(0, 0, 0, 0.14);
+
+      --text-primary: #1D1D1F;
+      --text-secondary: #6E6E73;
+      --text-tertiary: #86868B;
+
+      --accent-blue: #0071E3;
+      --accent-blue-hover: #0077ED;
+      --accent-blue-soft: rgba(0, 113, 227, 0.10);
+
+      --accent-rose: #E11D48;
+      --accent-rose-soft: rgba(225, 29, 72, 0.09);
+
+      --accent-green: #16A34A;
+      --accent-green-soft: rgba(22, 163, 74, 0.10);
+
+      --accent-amber: #D97706;
+      --accent-amber-soft: rgba(217, 119, 6, 0.10);
+
+      --accent-indigo: #5E5CE6;
+      --accent-indigo-soft: rgba(94, 92, 230, 0.10);
+
+      --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.03), 0 1px 2px rgba(0, 0, 0, 0.02);
+      --shadow-card-hover: 0 6px 20px rgba(0, 0, 0, 0.06), 0 2px 4px rgba(0, 0, 0, 0.03);
+      --shadow-sheet: 0 24px 64px rgba(0, 0, 0, 0.18), 0 4px 16px rgba(0, 0, 0, 0.08);
+
+      --radius-xl: 20px;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 8px;
+      --radius-pill: 999px;
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    }
+
+    [data-theme="dark"] {
+      --bg-canvas: #000000;
+      --bg-surface: #1C1C1E;
+      --bg-surface-secondary: #2C2C2E;
+      --bg-input: #2C2C2E;
+      --bg-glass: rgba(28, 28, 30, 0.78);
+      --bg-pill-track: rgba(118, 118, 128, 0.24);
+      --bg-hover: rgba(255, 255, 255, 0.06);
+
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --line-tree: rgba(255, 255, 255, 0.18);
+
+      --text-primary: #F5F5F7;
+      --text-secondary: #98989D;
+      --text-tertiary: #636366;
+
+      --accent-blue: #0A84FF;
+      --accent-blue-hover: #409CFF;
+      --accent-blue-soft: rgba(10, 132, 255, 0.16);
+
+      --accent-rose: #FF375F;
+      --accent-rose-soft: rgba(255, 55, 95, 0.16);
+
+      --accent-green: #30D158;
+      --accent-green-soft: rgba(48, 209, 88, 0.16);
+
+      --accent-amber: #FF9F0A;
+      --accent-amber-soft: rgba(255, 159, 10, 0.16);
+
+      --accent-indigo: #5E5CE6;
+      --accent-indigo-soft: rgba(94, 92, 230, 0.18);
+
+      --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.28);
+      --shadow-card-hover: 0 8px 24px rgba(0, 0, 0, 0.42);
+      --shadow-sheet: 0 24px 64px rgba(0, 0, 0, 0.65);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-sans);
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      line-height: 1.45;
+      min-height: 100vh;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    button, input, select {
+      font-family: inherit;
+      color: inherit;
+    }
+    button {
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      padding: 0;
+      transition: all 0.18s cubic-bezier(0.25, 0.1, 0.25, 1);
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] { -moz-appearance: textfield; }
+
+    /* =========================================================================
+       2. Apple 顶部毛玻璃导航栏 (58px)
+       ========================================================================= */
+    .apple-nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      min-height: 58px;
+      background: var(--bg-glass);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .nav-inner {
+      max-width: 1480px;
+      min-height: 58px;
+      margin: 0 auto;
+      padding: 8px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 16px;
+    }
+    .nav-inner {
+      max-width: 1480px;
+      height: 100%;
+      margin: 0 auto;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+    .brand-divider {
+      width: 1px;
+      height: 18px;
+      background: var(--border-strong);
+    }
+    .plan-pill-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .plan-rename-input {
+      background: var(--bg-surface);
+      border: 1px solid var(--accent-blue);
+      box-shadow: 0 0 0 3px var(--accent-blue-soft);
+      border-radius: var(--radius-pill);
+      padding: 5px 13px;
+      font-size: 13px;
+      font-weight: 500;
+      width: 210px;
+      outline: none;
+    }
+    .plan-select-pill {
+      appearance: none;
+      -webkit-appearance: none;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-pill);
+      padding: 6px 28px 6px 13px;
+      font-size: 13px;
+      font-weight: 500;
+      max-width: 230px;
+      text-overflow: ellipsis;
+      outline: none;
+      cursor: pointer;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2386868B' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      transition: border-color 0.15s, background-color 0.15s;
+    }
+    .plan-select-pill:hover { border-color: var(--border-strong); }
+    .plan-select-pill:focus { border-color: var(--accent-blue); box-shadow: 0 0 0 3px var(--accent-blue-soft); }
+
+    /* Apple Segmented Control */
+    .segmented {
+      display: inline-flex;
+      align-items: center;
+      background: var(--bg-pill-track);
+      padding: 3px;
+      border-radius: var(--radius-md);
+      gap: 2px;
+    }
+    .segmented.pill { border-radius: var(--radius-pill); }
+    .segmented button {
+      padding: 5px 14px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+    .segmented.pill button { border-radius: var(--radius-pill); }
+    .segmented button.active {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-weight: 600;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08), 0 0.5px 1px rgba(0, 0, 0, 0.04);
+    }
+
+    /* 通用按钮 */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .btn-ghost {
+      color: var(--text-primary);
+    }
+    .btn-ghost:hover { background: var(--bg-hover); }
+    .btn-secondary {
+      background: var(--bg-input);
+      color: var(--text-primary);
+    }
+    .btn-secondary:hover { filter: brightness(0.95); }
+    [data-theme="dark"] .btn-secondary:hover { filter: brightness(1.18); }
+    .btn-primary {
+      background: var(--accent-blue);
+      color: #FFFFFF;
+    }
+    .btn-primary:hover { background: var(--accent-blue-hover); }
+    .btn-danger-text { color: var(--accent-rose); }
+    .btn-danger-text:hover { background: var(--accent-rose-soft); }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: var(--radius-sm); }
+    .btn-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-pill);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-secondary);
+    }
+    .btn-icon:hover { background: var(--bg-hover); color: var(--text-primary); }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* =========================================================================
+       3. 主容器与 Bento KPI 概览区
+       ========================================================================= */
+    .main-container {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 20px 20px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* 当前方案可编辑标题栏 (Apple 极简风格) */
+    .plan-hero-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 2px 4px;
+    }
+    .plan-hero-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+    .plan-hero-title {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--text-primary);
+      cursor: text;
+      padding: 3px 8px;
+      margin-left: -8px;
+      border-radius: var(--radius-md);
+      transition: background-color 0.15s ease;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .plan-hero-title:hover {
+      background: var(--bg-hover);
+    }
+    .plan-hero-input {
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      background: var(--bg-surface);
+      border: 1.5px solid var(--accent-blue);
+      box-shadow: 0 0 0 3px var(--accent-blue-soft);
+      border-radius: var(--radius-md);
+      padding: 4px 12px;
+      width: min(360px, 68vw);
+      outline: none;
+    }
+    .plan-hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .bento-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr 1fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 1024px) {
+      .bento-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 600px) {
+      .bento-grid { grid-template-columns: 1fr; }
+    }
+
+    .bento-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .bento-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .bento-value {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: var(--text-primary);
+      line-height: 1.15;
+    }
+    .bento-value.hero { font-size: 30px; }
+    .bento-sub {
+      font-size: 12px;
+      color: var(--text-tertiary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .ratio-bar {
+      height: 5px;
+      width: 100%;
+      background: var(--bg-input);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+      display: flex;
+      gap: 2px;
+    }
+    .ratio-seg { height: 100%; transition: width 0.28s ease; }
+    .seg-mon { background: var(--accent-blue); }
+    .seg-item { background: var(--accent-indigo); }
+    .seg-gender { background: var(--accent-amber); }
+
+    /* =========================================================================
+       4. 轻量化工具胶囊条
+       ========================================================================= */
+    .toolbar-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      padding: 10px 16px;
+      box-shadow: var(--shadow-card);
+    }
+    .toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .apple-select {
+      appearance: none;
+      -webkit-appearance: none;
+      background: var(--bg-input);
+      border: 1px solid transparent;
+      border-radius: var(--radius-md);
+      padding: 6px 28px 6px 12px;
+      font-size: 12px;
+      font-weight: 500;
+      outline: none;
+      cursor: pointer;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11' viewBox='0 0 24 24' fill='none' stroke='%2386868B' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 9px center;
+    }
+    .apple-select:focus { border-color: var(--accent-blue); box-shadow: 0 0 0 3px var(--accent-blue-soft); }
+
+    .info-capsule {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-input);
+      font-size: 12px;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+    .info-capsule:hover { background: var(--accent-blue-soft); color: var(--accent-blue); }
+
+    /* =========================================================================
+       5. 孵蛋树工作区（层级精编 + 全景大树）
+       ========================================================================= */
+    .workspace-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+
+    /* 成品水平横幅卡片 */
+    .final-banner {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      background: linear-gradient(180deg, var(--bg-surface) 0%, var(--bg-surface-secondary) 100%);
+    }
+    .final-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .final-badge {
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-rose-soft);
+      color: var(--accent-rose);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .final-name-input {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 6px 12px;
+      font-size: 14px;
+      font-weight: 600;
+      width: 190px;
+      outline: none;
+    }
+    .final-name-input:focus { border-color: var(--accent-blue); box-shadow: 0 0 0 3px var(--accent-blue-soft); }
+
+    .final-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    /* 左右树切换栏 */
+    .subtree-bar {
+      padding: 12px 20px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    /* 水平流二叉树画布 (层级精编) */
+    .h-tree-scroll {
+      overflow-x: auto;
+      padding: 24px 24px 28px;
+      position: relative;
+      background: var(--bg-canvas);
+    }
+    .h-tree-stage {
+      position: relative;
+      display: inline-flex;
+      align-items: stretch;
+      gap: 44px;
+      min-width: 100%;
+    }
+    .h-tree-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .h-tree-col {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-around;
+      gap: 10px;
+      z-index: 2;
+      flex-shrink: 0;
+    }
+    .h-col-header {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-tertiary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 4px;
+      padding-left: 4px;
+    }
+
+    /* 节点卡片（极简白卡 + 3px 左侧语义色条） */
+    .node-card {
+      width: 218px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 10px 12px;
+      box-shadow: var(--shadow-card);
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, opacity 0.2s ease, border-color 0.16s ease;
+    }
+    .node-card::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 3.5px;
+      background: var(--border-strong);
+    }
+    .node-card.lineage-target::before { background: var(--accent-rose); }
+    .node-card.lineage-nature::before { background: var(--accent-green); }
+    .node-card.lineage-v2::before { background: #8E8E93; }
+    .node-card.lineage-v3::before { background: #6366F1; }
+    .node-card.lineage-v4::before { background: var(--accent-blue); }
+    .node-card.is-direct-buy {
+      border-color: var(--accent-amber);
+      box-shadow: 0 0 0 1px var(--accent-amber-soft), var(--shadow-card);
+    }
+    .node-card.is-direct-buy::before { background: var(--accent-amber); }
+
+    .node-card:hover {
+      box-shadow: var(--shadow-card-hover);
+      border-color: var(--border-strong);
+    }
+    .node-card.is-pruned {
+      opacity: 0.32;
+      pointer-events: none;
+    }
+    .node-card.is-non-target {
+      opacity: 0.28;
+    }
+    .node-card.is-non-target:hover {
+      opacity: 0.82;
+    }
+    .node-card.is-target-node {
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 2px var(--accent-blue-soft), var(--shadow-card-hover);
+    }
+
+    .node-row-1 {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 7px;
+    }
+    .node-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+      flex: 1;
+    }
+    .node-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .target-btn {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-input);
+      color: var(--text-tertiary);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .target-btn:hover {
+      background: var(--accent-blue-soft);
+      color: var(--accent-blue);
+    }
+    .target-btn.active {
+      background: var(--accent-blue);
+      color: #FFFFFF;
+    }
+    .node-tag {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: var(--radius-pill);
+      white-space: nowrap;
+      background: var(--bg-input);
+      color: var(--text-secondary);
+    }
+    .node-tag.tag-target { background: var(--accent-rose-soft); color: var(--accent-rose); }
+    .node-tag.tag-nature { background: var(--accent-green-soft); color: var(--accent-green); }
+    .node-tag.tag-buy { background: var(--accent-amber-soft); color: var(--accent-amber); }
+
+    /* 紧凑 自孵/直购 切换 */
+    .mini-seg {
+      display: inline-flex;
+      background: var(--bg-pill-track);
+      padding: 2px;
+      border-radius: 6px;
+      gap: 1px;
+    }
+    .mini-seg button {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 4px;
+      color: var(--text-secondary);
+    }
+    .mini-seg button.active {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+    }
+    .mini-seg button.active-buy {
+      background: var(--accent-amber);
+      color: #FFFFFF;
+    }
+
+    .node-input {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      padding: 5px 8px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-primary);
+      outline: none;
+      transition: all 0.15s;
+    }
+    .node-input::placeholder { color: var(--text-tertiary); font-weight: 400; }
+    .node-input:focus {
+      background: var(--bg-surface);
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 3px var(--accent-blue-soft);
+    }
+
+    .node-row-3 {
+      margin-top: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .price-box {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      background: var(--bg-input);
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      padding: 0 8px;
+      transition: all 0.15s;
+    }
+    .price-box:focus-within {
+      background: var(--bg-surface);
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 3px var(--accent-blue-soft);
+    }
+    .price-prefix {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-tertiary);
+      margin-right: 4px;
+    }
+    .price-box input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      padding: 5px 0;
+      font-size: 12px;
+      font-weight: 600;
+      outline: none;
+      text-align: right;
+    }
+
+    /* iOS Toggle Switch */
+    .ios-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      user-select: none;
+    }
+    .ios-switch input { display: none; }
+    .ios-track {
+      width: 30px;
+      height: 17px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-pill-track);
+      position: relative;
+      transition: background-color 0.2s ease;
+      flex-shrink: 0;
+    }
+    .ios-track::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.22);
+      transition: transform 0.2s cubic-bezier(0.25, 0.1, 0.25, 1);
+    }
+    .ios-switch input:checked + .ios-track { background: var(--accent-blue); }
+    .ios-switch input:checked + .ios-track::after { transform: translateX(13px); }
+
+    /* 节点底部实时累计金额区 */
+    .node-cost-bar {
+      margin-top: 8px;
+      padding-top: 7px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .node-cost-main {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .node-cost-label {
+      font-size: 10px;
+      font-weight: 500;
+      color: var(--text-tertiary);
+    }
+    .node-cost-val {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+    .node-card.is-target-node .node-cost-val {
+      color: var(--accent-blue);
+    }
+    .node-cost-sub {
+      font-size: 10px;
+      color: var(--text-tertiary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .diff-badge-save {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 6px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-green-soft);
+      color: var(--accent-green);
+      font-weight: 600;
+      font-size: 10px;
+    }
+    .diff-badge-more {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 6px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-amber-soft);
+      color: var(--accent-amber);
+      font-weight: 600;
+      font-size: 10px;
+    }
+
+    /* =========================================================================
+       6. 全景经典大树视图（上→下）
+       ========================================================================= */
+    .full-tree-viewport {
+      position: relative;
+      width: 100%;
+      height: 620px;
+      overflow: hidden;
+      background: var(--bg-canvas);
+      cursor: grab;
+      user-select: none;
+    }
+    .full-tree-viewport:active { cursor: grabbing; }
+    .full-tree-canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      transform-origin: 0 0;
+      padding: 40px;
+    }
+
+    .v-tree-node {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+    }
+    .v-tree-children {
+      display: flex;
+      justify-content: center;
+      position: relative;
+      padding-top: 22px;
+    }
+    .v-tree-children::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: 1.5px;
+      height: 11px;
+      background: var(--line-tree);
+      transform: translateX(-50%);
+    }
+    .v-tree-branch {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      padding: 11px 6px 0;
+    }
+    .v-tree-branch::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: 1.5px;
+      height: 11px;
+      background: var(--line-tree);
+      transform: translateX(-50%);
+    }
+    .v-tree-branch::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      height: 1.5px;
+      background: var(--line-tree);
+    }
+    .v-tree-branch:first-child::after { left: 50%; right: 0; }
+    .v-tree-branch:last-child::after { left: 0; right: 50%; }
+    .v-tree-branch:only-child::after { display: none; }
+
+    .full-tree-canvas .node-card {
+      width: 186px;
+      padding: 8px 10px;
+    }
+    .full-tree-canvas .node-cost-val {
+      font-size: 13px;
+    }
+
+    .zoom-capsule {
+      position: absolute;
+      right: 18px;
+      bottom: 18px;
+      z-index: 10;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-glass);
+      backdrop-filter: saturate(180%) blur(16px);
+      -webkit-backdrop-filter: saturate(180%) blur(16px);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-card-hover);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .zoom-capsule button {
+      padding: 4px 8px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .zoom-capsule button:hover { background: var(--bg-hover); }
+
+    /* =========================================================================
+       7. 底部双维度统计面板
+       ========================================================================= */
+    .stats-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+    .stats-head {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .stats-title {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+    .apple-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    .apple-table th {
+      text-align: left;
+      padding: 11px 20px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      border-bottom: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+    }
+    .apple-table td {
+      padding: 12px 20px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .apple-table tr:last-child td { border-bottom: none; }
+    .apple-table .num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+    .apple-table .center { text-align: center; }
+
+    .stats-foot-tip {
+      padding: 11px 20px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      background: var(--bg-surface-secondary);
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    /* =========================================================================
+       8. 多方案对比视图（Apple 官网产品对比页风格）
+       ========================================================================= */
+    .compare-chips {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      padding: 14px 18px;
+      box-shadow: var(--shadow-card);
+    }
+    .compare-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      font-size: 13px;
+      font-weight: 500;
+      background: var(--bg-input);
+      color: var(--text-secondary);
+      border: 1px solid transparent;
+      cursor: pointer;
+    }
+    .compare-chip.selected {
+      background: var(--accent-blue-soft);
+      color: var(--accent-blue);
+      border-color: rgba(0, 113, 227, 0.25);
+      font-weight: 600;
+    }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 16px;
+    }
+    .compare-col {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      padding: 22px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .compare-col.best {
+      border-color: rgba(22, 163, 74, 0.35);
+      box-shadow: 0 0 0 1px rgba(22, 163, 74, 0.15), var(--shadow-card);
+    }
+    .compare-title-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .compare-title-input {
+      background: var(--bg-surface);
+      border: 1px solid var(--accent-blue);
+      box-shadow: 0 0 0 3px var(--accent-blue-soft);
+      border-radius: var(--radius-sm);
+      padding: 2px 8px;
+      font-size: 15px;
+      font-weight: 700;
+      width: 100%;
+      max-width: 220px;
+      outline: none;
+    }
+    .badge-best {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-green-soft);
+      color: var(--accent-green);
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .badge-diff {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-input);
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .compare-metric-list {
+      display: flex;
+      flex-direction: column;
+      border-top: 1px solid var(--border-subtle);
+    }
+    .compare-metric-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: 13px;
+    }
+    .compare-metric-row span:first-child { color: var(--text-secondary); }
+    .compare-mon-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: var(--bg-surface-secondary);
+      border-radius: var(--radius-lg);
+      padding: 12px 14px;
+      font-size: 12px;
+    }
+    .compare-mon-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* =========================================================================
+       9. Apple Sheet 风格弹窗与 Toast
+       ========================================================================= */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(0, 0, 0, 0.38);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .sheet-backdrop.open { display: flex; }
+    .sheet-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      width: 100%;
+      max-width: 560px;
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-sheet);
+      overflow: hidden;
+      animation: sheetIn 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    .sheet-card.wide { max-width: 680px; }
+    @keyframes sheetIn {
+      from { opacity: 0; transform: scale(0.96) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .sheet-head {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .sheet-head h3 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+    .sheet-body {
+      padding: 18px 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .sheet-foot {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border-subtle);
+      background: var(--bg-surface-secondary);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+    .form-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .form-row label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .plan-mgr-item {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 14px 16px;
+      border-radius: var(--radius-lg);
+      background: var(--bg-surface-secondary);
+      border: 1px solid var(--border-subtle);
+    }
+    .plan-mgr-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+    }
+    .plan-mgr-top .node-input {
+      flex: 1;
+      min-width: 0;
+      height: 34px;
+      padding: 0 11px;
+      font-size: 13px;
+      font-weight: 600;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+    }
+    .plan-mgr-top .btn {
+      height: 34px;
+      padding: 0 14px;
+      flex-shrink: 0;
+    }
+    .plan-mgr-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      width: 100%;
+    }
+    .plan-mgr-meta {
+      font-size: 12px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .plan-mgr-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .apple-toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      z-index: 120;
+      background: rgba(29, 29, 31, 0.9);
+      color: #FFFFFF;
+      backdrop-filter: blur(12px);
+      padding: 10px 18px;
+      border-radius: var(--radius-pill);
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.24s ease;
+    }
+    [data-theme="dark"] .apple-toast {
+      background: rgba(245, 245, 247, 0.92);
+      color: #1D1D1F;
+    }
+    .apple-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+
+  <!-- 顶部单行毛玻璃导航栏 -->
+  <header class="apple-nav">
+    <div class="nav-inner">
+      <div class="nav-left">
+        <div class="brand-logo">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="9.5" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M2.5 12H8.5M15.5 12H21.5" stroke="currentColor" stroke-width="1.8"/>
+            <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8"/>
+          </svg>
+          <span>PokeMMO 孵蛋规划</span>
+        </div>
+        <div class="brand-divider"></div>
+        <div class="plan-pill-wrap">
+          <select id="nav-plan-select" class="plan-select-pill" onchange="selectPlan(this.value)"></select>
+          <input type="text" id="nav-plan-rename-input" class="plan-rename-input" style="display:none;" placeholder="输入新方案名称"
+            onkeydown="handleNavRenameKey(event)" onblur="commitNavRename()" />
+          <button id="btn-nav-rename" class="btn btn-ghost btn-sm" onclick="startNavRename()" title="重命名当前方案">改名</button>
+          <button class="btn btn-ghost btn-sm" onclick="openPlanModal()">管理</button>
+        </div>
+      </div>
+
+      <div class="segmented pill">
+        <button id="nav-tab-plan" class="active" onclick="switchMainTab('plan')">孵蛋规划</button>
+        <button id="nav-tab-compare" onclick="switchMainTab('compare')">多方案对比</button>
+      </div>
+
+      <div class="nav-right">
+        <button class="btn btn-ghost btn-sm" onclick="openSettingsModal()">参数设置</button>
+        <button class="btn btn-ghost btn-sm" onclick="openBatchModal()">批量填价</button>
+        <button class="btn-icon" id="theme-toggle-btn" title="切换浅色/深色外观" onclick="toggleTheme()">
+          <svg id="theme-icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+            <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+          </svg>
+          <svg id="theme-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主内容区 -->
+  <main class="main-container">
+
+    <!-- ==================== 视图一：孵蛋规划 ==================== -->
+    <div id="view-plan" style="display:flex; flex-direction:column; gap:18px;">
+
+      <!-- 0. 当前方案标题与快捷改名栏 -->
+      <section class="plan-hero-bar">
+        <div class="plan-hero-left">
+          <h1 id="plan-hero-title" class="plan-hero-title" onclick="startHeroRename()" title="点击直接修改方案名称"></h1>
+          <div id="plan-hero-edit-wrap" style="display:none; align-items:center; gap:6px; flex-wrap:wrap;">
+            <input type="text" id="plan-hero-input" class="plan-hero-input" placeholder="输入方案名称"
+              onkeydown="handleHeroRenameKey(event)" onblur="commitHeroRename()" />
+            <button class="btn btn-primary btn-sm" onmousedown="event.preventDefault()" onclick="commitHeroRename()">保存</button>
+            <button class="btn btn-secondary btn-sm" onmousedown="event.preventDefault()" onclick="cancelHeroRename()">取消</button>
+          </div>
+          <button id="btn-hero-rename" class="btn btn-secondary btn-sm" onclick="startHeroRename()" title="修改当前方案名称">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+            </svg>
+            <span>重命名</span>
+          </button>
+        </div>
+        <div class="plan-hero-actions">
+          <button class="btn btn-secondary btn-sm" onclick="duplicatePlan(getActivePlan().id)">复制当前方案</button>
+          <button class="btn btn-secondary btn-sm" onclick="createBlankPlan()">＋ 新建方案</button>
+        </div>
+      </section>
+
+      <!-- 1. 核心指标 Bento 概览区 -->
+      <section class="bento-grid">
+        <div class="bento-card">
+          <div class="bento-label">
+            <span id="kpi-target-title">当前目标总成本</span>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <button id="btn-reset-target" class="btn btn-secondary btn-sm" style="display:none; padding:2px 8px; font-size:11px; color:var(--accent-blue);" onclick="setTargetNode('root')">恢复顶层目标</button>
+              <span id="kpi-preset-tag" style="font-size:11px; color:var(--text-tertiary);">5V对性 · 物攻</span>
+            </div>
+          </div>
+          <div class="bento-value hero tabular" id="kpi-total">¥ 0</div>
+          <div class="ratio-bar">
+            <div class="ratio-seg seg-mon" id="ratio-mon" style="width:0%"></div>
+            <div class="ratio-seg seg-item" id="ratio-item" style="width:0%"></div>
+            <div class="ratio-seg seg-gender" id="ratio-gender" style="width:0%"></div>
+          </div>
+        </div>
+
+        <div class="bento-card">
+          <div class="bento-label"><span>素材购入</span><span style="width:8px;height:8px;border-radius:50%;background:var(--accent-blue);"></span></div>
+          <div class="bento-value tabular" id="kpi-mon-cost">¥ 0</div>
+          <div class="bento-sub tabular" id="kpi-mon-cnt">需购 0 只素材宝可梦</div>
+        </div>
+
+        <div class="bento-card">
+          <div class="bento-label"><span>道具耗材</span><span style="width:8px;height:8px;border-radius:50%;background:var(--accent-indigo);"></span></div>
+          <div class="bento-value tabular" id="kpi-item-cost">¥ 0</div>
+          <div class="bento-sub tabular" id="kpi-item-cnt">特性环 0 · 不变石 0</div>
+        </div>
+
+        <div class="bento-card">
+          <div class="bento-label"><span>锁性别费用</span><span style="width:8px;height:8px;border-radius:50%;background:var(--accent-amber);"></span></div>
+          <div class="bento-value tabular" id="kpi-gender-cost">¥ 0</div>
+          <div class="bento-sub tabular" id="kpi-gender-cnt">共锁定 0 次性别</div>
+        </div>
+      </section>
+
+      <!-- 2. 轻量化工具胶囊条 -->
+      <section class="toolbar-strip">
+        <div class="toolbar-group">
+          <select id="preset-select" class="apple-select" onchange="changePreset(this.value)">
+            <option value="5v_atk">5V对性 · 物攻 (12356)</option>
+            <option value="5v_spatk">5V对性 · 特攻 (13456)</option>
+            <option value="5v_nonature">5V不对性 (12356)</option>
+            <option value="4v_nature">4V对性 (1235)</option>
+          </select>
+        </div>
+
+        <div class="segmented">
+          <button id="tree-mode-h" class="active" onclick="switchTreeMode('horizontal')">层级精编（左→右）</button>
+          <button id="tree-mode-v" onclick="switchTreeMode('vertical')">全景大树（上→下）</button>
+        </div>
+
+        <div class="toolbar-group">
+          <div class="info-capsule tabular" id="quick-config-capsule" onclick="openSettingsModal()" title="点击修改参数设置">
+            特性环 ¥10k · 不变石 ¥5k · 目标锁性别 ¥5k
+          </div>
+          <select id="gender-strategy-select" class="apple-select" onchange="applyGenderStrategy(this.value)">
+            <option value="">锁性别策略...</option>
+            <option value="smart">智能省钱锁</option>
+            <option value="target_only">仅锁目标母</option>
+            <option value="all">保守全锁</option>
+            <option value="none">全部不锁</option>
+          </select>
+        </div>
+      </section>
+
+      <!-- 3. 双模式孵蛋树工作区 -->
+      <section class="workspace-card">
+        <!-- 层级精编视图（左→右） -->
+        <div id="horizontal-workspace">
+          <div class="final-banner" id="final-banner"></div>
+          <div class="subtree-bar" id="subtree-bar">
+            <div class="segmented pill" id="subtree-tabs"></div>
+            <div style="font-size:12px; color:var(--text-tertiary);">悬停任意节点高亮关联血脉连线 · 修改内容实时保存</div>
+          </div>
+          <div class="h-tree-scroll" id="h-tree-scroll">
+            <div class="h-tree-stage" id="h-tree-stage">
+              <svg class="h-tree-svg" id="h-tree-svg"></svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- 全景经典大树视图（上→下） -->
+        <div id="vertical-workspace" style="display:none;">
+          <div class="full-tree-viewport" id="full-tree-viewport">
+            <div class="full-tree-canvas" id="full-tree-canvas"></div>
+            <div class="zoom-capsule">
+              <button onclick="stepFullZoom(-0.1)">−</button>
+              <span id="full-zoom-label" class="tabular" style="min-width:42px; text-align:center;">60%</span>
+              <button onclick="stepFullZoom(0.1)">+</button>
+              <button onclick="fitFullTree()" style="color:var(--accent-blue);">适应窗口</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. 底部双维度统计面板 -->
+      <section class="stats-card">
+        <div class="stats-head">
+          <div class="stats-title">素材与费用明细</div>
+          <div class="segmented">
+            <button id="stats-tab-v" class="active" onclick="switchStatsTab('v')">按个体值 (V) 归类</button>
+            <button id="stats-tab-mon" onclick="switchStatsTab('mon')">按宝可梦种类归类</button>
+          </div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="apple-table" id="stats-table"></table>
+        </div>
+        <div class="stats-foot-tip">
+          提示：母素材不可购买「仅雌性种族」宝可梦；点击任意中间节点的「直购」可自动剪枝下方分支并重算成本。
+        </div>
+      </section>
+
+    </div>
+
+    <!-- ==================== 视图二：多方案对比 ==================== -->
+    <div id="view-compare" style="display:none; flex-direction:column; gap:18px;">
+      <section class="compare-chips" id="compare-chips"></section>
+      <section class="compare-grid" id="compare-grid"></section>
+    </div>
+
+  </main>
+
+  <!-- ==================== Sheet 1: 参数设置弹窗 ==================== -->
+  <div id="modal-settings" class="sheet-backdrop" onclick="if(event.target===this) closeModal('modal-settings')">
+    <div class="sheet-card">
+      <div class="sheet-head">
+        <h3>参数设置</h3>
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('modal-settings')">完成</button>
+      </div>
+      <div class="sheet-body">
+        <div class="form-grid-2">
+          <div class="form-row">
+            <label>特性环单价 (金币)</label>
+            <input type="number" id="set-ring" class="node-input tabular" min="0" step="500" />
+          </div>
+          <div class="form-row">
+            <label>不变之石单价 (金币)</label>
+            <input type="number" id="set-stone" class="node-input tabular" min="0" step="500" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <label>目标宝可梦锁性别费用（按雌雄比例快捷选择）</label>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:4px;">
+            <button class="btn btn-secondary btn-sm" onclick="document.getElementById('set-target-gender').value=5000">1:1 · ¥5,000</button>
+            <button class="btn btn-secondary btn-sm" onclick="document.getElementById('set-target-gender').value=9000">3:1 / 1:3 · ¥9,000</button>
+            <button class="btn btn-secondary btn-sm" onclick="document.getElementById('set-target-gender').value=21000">7:1 / 1:7 · ¥21,000</button>
+          </div>
+          <input type="number" id="set-target-gender" class="node-input tabular" min="0" step="1000" />
+        </div>
+
+        <div class="form-row">
+          <label>普通素材锁性别单价 (金币)</label>
+          <input type="number" id="set-normal-gender" class="node-input tabular" min="0" step="1000" />
+        </div>
+
+        <div class="form-row" style="padding-top:6px; border-top:1px solid var(--border-subtle);">
+          <label>一键应用锁性别策略到当前方案</label>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-secondary btn-sm" onclick="applyGenderStrategy('smart'); closeModal('modal-settings')">智能省钱锁</button>
+            <button class="btn btn-secondary btn-sm" onclick="applyGenderStrategy('target_only'); closeModal('modal-settings')">仅锁目标母</button>
+            <button class="btn btn-secondary btn-sm" onclick="applyGenderStrategy('all'); closeModal('modal-settings')">保守全锁</button>
+            <button class="btn btn-secondary btn-sm" onclick="applyGenderStrategy('none'); closeModal('modal-settings')">全部不锁</button>
+          </div>
+        </div>
+      </div>
+      <div class="sheet-foot">
+        <button class="btn btn-secondary" onclick="closeModal('modal-settings')">取消</button>
+        <button class="btn btn-primary" onclick="saveSettings()">保存设置</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== Sheet 2: 批量填名/填价弹窗 ==================== -->
+  <div id="modal-batch" class="sheet-backdrop" onclick="if(event.target===this) closeModal('modal-batch')">
+    <div class="sheet-card wide">
+      <div class="sheet-head">
+        <h3>批量填名与填价</h3>
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('modal-batch')">关闭</button>
+      </div>
+      <div class="sheet-body">
+        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+          <span style="font-size:13px; font-weight:500; color:var(--text-secondary);">应用范围</span>
+          <div class="segmented" id="batch-scope-seg">
+            <button class="active" data-scope="all" onclick="setBatchScope('all')">整棵树</button>
+            <button data-scope="target" onclick="setBatchScope('target')">仅当前目标子树</button>
+            <button data-scope="left" onclick="setBatchScope('left')">仅左树（目标）</button>
+            <button data-scope="right" onclick="setBatchScope('right')">仅右树（性格）</button>
+          </div>
+        </div>
+        <div style="font-size:12px; color:var(--text-tertiary);">留空的输入框将保持原值不变，方便单独批量改名或改价。</div>
+        <div style="overflow-x:auto;">
+          <table class="apple-table">
+            <thead>
+              <tr>
+                <th style="padding-left:8px;">素材类型</th>
+                <th class="center">数量</th>
+                <th>宝可梦名称</th>
+                <th style="padding-right:8px;">单只金币</th>
+              </tr>
+            </thead>
+            <tbody id="batch-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="sheet-foot">
+        <button class="btn btn-secondary" onclick="closeModal('modal-batch')">取消</button>
+        <button class="btn btn-primary" onclick="applyBatchFill()">应用到当前方案</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== Sheet 3: 方案管理弹窗 ==================== -->
+  <div id="modal-plans" class="sheet-backdrop" onclick="if(event.target===this) closeModal('modal-plans')">
+    <div class="sheet-card wide">
+      <div class="sheet-head">
+        <h3>方案管理</h3>
+        <button class="btn btn-primary btn-sm" onclick="createBlankPlan()">＋ 新建空白方案</button>
+      </div>
+      <div class="sheet-body" id="plan-mgr-list"></div>
+      <div class="sheet-foot" style="justify-content:space-between;">
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-secondary btn-sm" onclick="exportJSON()">导出全部 JSON</button>
+          <button class="btn btn-secondary btn-sm" onclick="document.getElementById('json-file-input').click()">导入 JSON</button>
+          <input type="file" id="json-file-input" accept=".json" style="display:none;" onchange="importJSON(event)" />
+        </div>
+        <button class="btn btn-secondary" onclick="closeModal('modal-plans')">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="apple-toast" class="apple-toast"></div>
+
+  <script>
+    /* =========================================================================
+       PokeMMO 孵蛋规划与多方案比价计算器 - 核心逻辑
+       ========================================================================= */
+    const STORAGE_KEY = 'pokemmo_apple_breeder_v1';
+
+    const DEFAULT_CONFIG = {
+      ringPrice: 10000,
+      stonePrice: 5000,
+      targetGenderCost: 5000,
+      normalGenderCost: 5000
+    };
+
+    const PRESET_META = {
+      '5v_atk': { label: '5V对性 · 物攻 (12356)', short: '5V对性 · 物攻', hasTwo: true },
+      '5v_spatk': { label: '5V对性 · 特攻 (13456)', short: '5V对性 · 特攻', hasTwo: true },
+      '5v_nonature': { label: '5V不对性 (12356)', short: '5V不对性', hasTwo: false },
+      '4v_nature': { label: '4V对性 (1235)', short: '4V对性', hasTwo: true }
+    };
+
+    let state = {
+      theme: 'light',
+      mainTab: 'plan',       // 'plan' | 'compare'
+      treeMode: 'horizontal',// 'horizontal' | 'vertical'
+      subtreeSide: 'left',   // 'left' | 'right'
+      statsTab: 'v',         // 'v' | 'mon'
+      activePlanId: null,
+      compareIds: [],
+      plans: []
+    };
+
+    let batchScope = 'all';
+    let fullZoom = 0.58;
+    let fullPanX = 24;
+    let fullPanY = 24;
+    let navRenaming = false;
+    let heroRenaming = false;
+    let compareRenamingId = null;
+
+    // =========================================================================
+    // 1. 基础工具函数、主题切换与状态持久化
+    // =========================================================================
+    function fmt(n) {
+      return Math.round(Number(n) || 0).toLocaleString('en-US');
+    }
+
+    function fmtK(n) {
+      const v = Math.round(Number(n) || 0);
+      if (v >= 10000 && v % 1000 === 0) return `${v / 1000}k`;
+      if (v >= 1000 && v % 100 === 0) return `${+(v / 1000).toFixed(1)}k`;
+      return v.toLocaleString('en-US');
+    }
+
+    function esc(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function applyTheme() {
+      const isDark = state.theme === 'dark';
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+      const sun = document.getElementById('theme-icon-sun');
+      const moon = document.getElementById('theme-icon-moon');
+      if (sun) sun.style.display = isDark ? 'block' : 'none';
+      if (moon) moon.style.display = isDark ? 'none' : 'block';
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      saveState();
+      applyTheme();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        console.warn('localStorage 保存失败:', err);
+      }
+    }
+
+    function createSamplePlans() {
+      const tree = buildTree('5v_atk');
+
+      const plan1 = {
+        id: 'plan_sample_1',
+        name: '烈咬陆鲨 · 常规圆陆鲨素材',
+        preset: '5v_atk',
+        targetNodeId: 'root',
+        config: { ...DEFAULT_CONFIG },
+        nodes: {}
+      };
+      const plan2 = {
+        id: 'plan_sample_2',
+        name: '烈咬陆鲨 · 鲤鱼王混搭省钱版',
+        preset: '5v_atk',
+        targetNodeId: 'root',
+        config: { ...DEFAULT_CONFIG },
+        nodes: {}
+      };
+
+      const prices1 = {
+        target_hp: 15000, hp: 12000, atk: 12000, def: 10000, spdef: 10000, spd: 14000, nature0: 15000
+      };
+      const prices2 = {
+        target_hp: 15000, hp: 4000, atk: 5000, def: 4500, spdef: 4500, spd: 6000, nature0: 6000
+      };
+
+      function seed(node) {
+        const isLeaf = !node.left && !node.right;
+        if (isLeaf) {
+          const k = node.statKey || 'hp';
+          plan1.nodes[node.id] = {
+            name: '圆陆鲨',
+            price: prices1[k] || 10000
+          };
+          plan2.nodes[node.id] = {
+            name: k === 'target_hp' ? '圆陆鲨' : '鲤鱼王',
+            price: prices2[k] || 4500
+          };
+        } else {
+          const defaultLock = (node.isTargetLine && node.side !== 'root') || (node.lineage === 'nature' && node.level >= 4);
+          plan1.nodes[node.id] = {
+            name: node.id === 'root' ? '烈咬陆鲨' : '',
+            price: 0,
+            mode: 'breed',
+            lockGender: defaultLock
+          };
+          plan2.nodes[node.id] = {
+            name: node.id === 'root' ? '烈咬陆鲨' : '',
+            price: 0,
+            mode: 'breed',
+            lockGender: defaultLock
+          };
+          seed(node.left);
+          seed(node.right);
+        }
+      }
+      seed(tree);
+      return [plan1, plan2];
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.plans) && parsed.plans.length > 0) {
+            state = { ...state, ...parsed };
+          }
+        }
+      } catch (err) {
+        console.warn('localStorage 读取失败:', err);
+      }
+
+      if (!Array.isArray(state.plans) || state.plans.length === 0) {
+        state.plans = createSamplePlans();
+        state.activePlanId = state.plans[0].id;
+        state.compareIds = state.plans.map(p => p.id);
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+          state.theme = 'dark';
+        }
+      }
+      if (!state.plans.some(p => p.id === state.activePlanId)) {
+        state.activePlanId = state.plans[0].id;
+      }
+      if (!Array.isArray(state.compareIds) || state.compareIds.length === 0) {
+        state.compareIds = state.plans.map(p => p.id);
+      }
+    }
+
+    function getActivePlan() {
+      let plan = state.plans.find(p => p.id === state.activePlanId);
+      if (!plan) {
+        plan = state.plans[0];
+        state.activePlanId = plan.id;
+      }
+      plan.config = { ...DEFAULT_CONFIG, ...(plan.config || {}) };
+      if (!plan.nodes) plan.nodes = {};
+      if (!plan.targetNodeId) plan.targetNodeId = 'root';
+      if (!PRESET_META[plan.preset]) plan.preset = '5v_atk';
+      return plan;
+    }
+
+    function getOrInitNode(plan, node) {
+      if (!plan.nodes[node.id]) {
+        const isLeaf = !node.left && !node.right;
+        plan.nodes[node.id] = isLeaf
+          ? { name: '', price: 0 }
+          : {
+              name: '',
+              price: 0,
+              mode: 'breed',
+              lockGender: !!(node.isTargetLine && node.side !== 'root')
+            };
+      }
+      return plan.nodes[node.id];
+    }
+
+    // =========================================================================
+    // 2. 动态二叉孵蛋树生成器（完整还原 5V对性 / 5V不对性 / 4V对性 血脉树）
+    // =========================================================================
+    function getStatLabels(preset) {
+      if (preset === '5v_spatk') {
+        return { s1: 'HP', s2: '特攻', s3: '防御', s5: '特防', s6: '速度', c2: '4', code5: '13456', code4: '1345' };
+      }
+      return { s1: 'HP', s2: '攻击', s3: '防御', s5: '特防', s6: '速度', c2: '2', code5: '12356', code4: '1235' };
+    }
+
+    function buildTree(preset) {
+      const st = getStatLabels(preset);
+      const c2 = st.c2;
+
+      // 构造 1V 基础素材叶节点
+      const leaf = (id, title, statKey, itemTag, side, lineage, isTargetLine = false, itemType = 'ring') => ({
+        id, title, statKey, itemTag, itemType, side, lineage, isTargetLine, level: 1, left: null, right: null
+      });
+
+      // 构造 2V 常规母 (1, s2)
+      const make2v12 = (prefix, side, isTarget) => ({
+        id: `${prefix}_2v12`,
+        title: isTarget ? `2V目标母 (1${c2})` : `2V母 (1${c2})`,
+        itemTag: `锁${st.s2}`, itemType: 'ring', side,
+        lineage: isTarget ? 'target' : 'v2', isTargetLine: isTarget, level: 2,
+        left: leaf(`${prefix}_l1_hp`, isTarget ? `1V目标母 (${st.s1})` : `1V母 (${st.s1})`, isTarget ? 'target_hp' : 'hp', `锁${st.s1}`, side, isTarget ? 'target' : 'v2', isTarget),
+        right: leaf(`${prefix}_l1_s2`, `1V公 (${st.s2})`, 'atk', `锁${st.s2}`, side, 'v2', false)
+      });
+
+      // 构造 2V 常规公 (1, s3/s5/s6)
+      const make2v1X = (prefix, side, statKey, statName, statNum) => ({
+        id: `${prefix}_2v1${statNum}`,
+        title: `2V公 (1${statNum})`,
+        itemTag: `锁${statName}`, itemType: 'ring', side,
+        lineage: 'v2', isTargetLine: false, level: 2,
+        left: leaf(`${prefix}_l1_hp`, `1V母 (${st.s1})`, 'hp', `锁${st.s1}`, side, 'v2', false),
+        right: leaf(`${prefix}_l1_${statKey}`, `1V公 (${statName})`, statKey, `锁${statName}`, side, 'v2', false)
+      });
+
+      // 构造 3V (1, s2, s3/s5/s6)
+      const make3v = (prefix, side, isFemale, isTarget, thirdKey, thirdName, thirdNum) => ({
+        id: `${prefix}_3v`,
+        title: isTarget ? `3V目标母 (1${c2}${thirdNum})` : `3V${isFemale ? '母' : '公'} (1${c2}${thirdNum})`,
+        itemTag: `锁${thirdName}`, itemType: 'ring', side,
+        lineage: isTarget ? 'target' : 'v3', isTargetLine: isTarget, level: 3,
+        left: make2v12(`${prefix}_L`, side, isTarget),
+        right: make2v1X(`${prefix}_R`, side, thirdKey, thirdName, thirdNum)
+      });
+
+      // 构造 4V (1, s2, s3, s5/s6)
+      const make4v = (prefix, side, isFemale, isTarget, fourthKey, fourthName, fourthNum) => ({
+        id: `${prefix}_4v`,
+        title: isTarget ? `4V目标母 (1${c2}3${fourthNum})` : `4V${isFemale ? '母' : '公'} (1${c2}3${fourthNum})`,
+        itemTag: `锁${fourthName}`, itemType: 'ring', side,
+        lineage: isTarget ? 'target' : 'v4', isTargetLine: isTarget, level: 4,
+        left: make3v(`${prefix}_L`, side, true, isTarget, 'def', st.s3, '3'),
+        right: make3v(`${prefix}_R`, side, false, false, fourthKey, fourthName, fourthNum)
+      });
+
+      // 构造性格手分支（右树：从 0V对性公 逐级升至 3V 或 4V 对性公）
+      const makeNature1v = (prefix) => ({
+        id: `${prefix}_nat1v`,
+        title: `1V对性公 (1)`,
+        itemTag: '不变之石', itemType: 'everstone', side: 'right',
+        lineage: 'nature', isTargetLine: false, level: 2,
+        left: leaf(`${prefix}_hp`, `1V母 (${st.s1})`, 'hp', `锁${st.s1}`, 'right', 'v2', false),
+        right: leaf(`${prefix}_nat0`, `0V对性公`, 'nature0', '不变之石', 'right', 'nature', false, 'everstone')
+      });
+
+      const makeNature2v = (prefix) => ({
+        id: `${prefix}_nat2v`,
+        title: `2V对性公 (1${c2})`,
+        itemTag: '不变之石', itemType: 'everstone', side: 'right',
+        lineage: 'nature', isTargetLine: false, level: 3,
+        left: make2v12(`${prefix}_L`, 'right', false),
+        right: makeNature1v(`${prefix}_R`)
+      });
+
+      const makeNature3v = (prefix) => ({
+        id: `${prefix}_nat3v`,
+        title: `3V对性公 (1${c2}3)`,
+        itemTag: '不变之石', itemType: 'everstone', side: 'right',
+        lineage: 'nature', isTargetLine: false, level: 4,
+        left: make3v(`${prefix}_L`, 'right', true, false, 'def', st.s3, '3'),
+        right: makeNature2v(`${prefix}_R`)
+      });
+
+      const makeNature4v = (prefix) => ({
+        id: `${prefix}_nat4v`,
+        title: `4V对性公 (${st.code4})`,
+        itemTag: '不变之石', itemType: 'everstone', side: 'right',
+        lineage: 'nature', isTargetLine: false, level: 5,
+        left: make4v(`${prefix}_L`, 'right', true, false, 'spdef', st.s5, '5'),
+        right: makeNature3v(`${prefix}_R`)
+      });
+
+      // 1) 5V 不对性（单树 16 素材）
+      if (preset === '5v_nonature') {
+        return {
+          id: 'root',
+          title: `5V不对性 (${st.code5})`,
+          itemTag: '成品', itemType: 'none', side: 'root',
+          lineage: 'target', isTargetLine: true, level: 5,
+          left: make4v('L_L', 'left', true, true, 'spdef', st.s5, '5'),
+          right: make4v('L_R', 'left', false, false, 'spd', st.s6, '6')
+        };
+      }
+
+      // 2) 4V 对性（左树 4V目标母 + 右树 3V对性公，共 16 素材）
+      if (preset === '4v_nature') {
+        return {
+          id: 'root',
+          title: `4V对性 (${st.code4})`,
+          itemTag: '成品', itemType: 'none', side: 'root',
+          lineage: 'target', isTargetLine: true, level: 5,
+          left: make4v('L', 'left', true, true, 'spdef', st.s5, '5'),
+          right: makeNature3v('R')
+        };
+      }
+
+      // 3) 5V 对性（物攻 / 特攻，左树 5V目标母 + 右树 4V对性公，共 32 素材）
+      return {
+        id: 'root',
+        title: `5V对性 (${st.code5})`,
+        itemTag: '成品', itemType: 'none', side: 'root',
+        lineage: 'target', isTargetLine: true, level: 6,
+        left: {
+          id: 'L_5v',
+          title: `5V目标母 (${st.code5})`,
+          itemTag: `锁${st.s6}`, itemType: 'ring', side: 'left',
+          lineage: 'target', isTargetLine: true, level: 5,
+          left: make4v('L_L', 'left', true, true, 'spdef', st.s5, '5'),
+          right: make4v('L_R', 'left', false, false, 'spd', st.s6, '6')
+        },
+        right: makeNature4v('R')
+      };
+    }
+
+    // =========================================================================
+    // 3. 递归算价引擎（支持任意节点设为目标终点 + 直购与自孵差价对比）
+    // =========================================================================
+    function collectSubtreeIds(node, set) {
+      if (!node) return;
+      set.add(node.id);
+      if (node.left) collectSubtreeIds(node.left, set);
+      if (node.right) collectSubtreeIds(node.right, set);
+    }
+
+    function findNodeById(node, id) {
+      if (!node) return null;
+      if (node.id === id) return node;
+      return findNodeById(node.left, id) || findNodeById(node.right, id);
+    }
+
+    function evaluatePlan(plan) {
+      const tree = buildTree(plan.preset);
+      const targetNode = findNodeById(tree, plan.targetNodeId) || tree;
+      const targetId = targetNode.id;
+      const inTargetSet = new Set();
+      collectSubtreeIds(targetNode, inTargetSet);
+
+      const cache = {};
+      const byV = {
+        target_hp: { lCnt:0, rCnt:0, cost:0 },
+        hp:        { lCnt:0, rCnt:0, cost:0 },
+        atk:       { lCnt:0, rCnt:0, cost:0 },
+        def:       { lCnt:0, rCnt:0, cost:0 },
+        spdef:     { lCnt:0, rCnt:0, cost:0 },
+        spd:       { lCnt:0, rCnt:0, cost:0 },
+        nature0:   { lCnt:0, rCnt:0, cost:0 }
+      };
+      const byMon = {};
+      let directBuyCount = 0;
+
+      function addMon(rawName, cost) {
+        const n = (rawName || '').trim() || '未命名素材';
+        if (!byMon[n]) byMon[n] = { count: 0, cost: 0 };
+        byMon[n].count += 1;
+        byMon[n].cost += cost;
+      }
+
+      function walk(node, pruned) {
+        const s = getOrInitNode(plan, node);
+        const isLeaf = !node.left && !node.right;
+        const inTarget = inTargetSet.has(node.id);
+
+        if (isLeaf) {
+          const price = Math.max(0, Number(s.price) || 0);
+          if (!pruned && inTarget) {
+            if (node.statKey && byV[node.statKey]) {
+              if (node.side === 'right') byV[node.statKey].rCnt++;
+              else byV[node.statKey].lCnt++;
+              byV[node.statKey].cost += price;
+            }
+            addMon(s.name, price);
+          }
+          cache[node.id] = {
+            pruned, inTarget,
+            subtotal: price,
+            breedSubtotal: price,
+            diffVsBreed: 0,
+            monCost: price, monCnt: 1,
+            ringCnt: 0, stoneCnt: 0, itemCost: 0,
+            genderCnt: 0, genderCost: 0,
+            inheritedName: (s.name || '').trim(), motherHint: ''
+          };
+          return cache[node.id];
+        }
+
+        const isBuy = s.mode === 'buy';
+        const childPruned = pruned || isBuy;
+        const lRes = walk(node.left, childPruned);
+        const rRes = walk(node.right, childPruned);
+
+        let rCnt = 0, sCnt = 0;
+        if (node.left.itemType === 'ring') rCnt++;
+        else if (node.left.itemType === 'everstone') sCnt++;
+        if (node.right.itemType === 'ring') rCnt++;
+        else if (node.right.itemType === 'everstone') sCnt++;
+
+        const stepItem = rCnt * plan.config.ringPrice + sCnt * plan.config.stonePrice;
+        const gCnt = s.lockGender ? 1 : 0;
+        const gCost = s.lockGender ? (node.isTargetLine ? plan.config.targetGenderCost : plan.config.normalGenderCost) : 0;
+        const breedSubtotal = lRes.subtotal + rRes.subtotal + stepItem + gCost;
+
+        if (isBuy) {
+          const price = Math.max(0, Number(s.price) || 0);
+          if (!pruned && inTarget) {
+            directBuyCount++;
+            addMon(s.name, price);
+          }
+          cache[node.id] = {
+            pruned, inTarget,
+            subtotal: price,
+            breedSubtotal,
+            diffVsBreed: price - breedSubtotal,
+            monCost: price, monCnt: 1,
+            ringCnt: 0, stoneCnt: 0, itemCost: 0,
+            genderCnt: 0, genderCost: 0,
+            inheritedName: (s.name || '').trim(), motherHint: lRes.inheritedName || ''
+          };
+          return cache[node.id];
+        }
+
+        const totalRing = lRes.ringCnt + rRes.ringCnt + rCnt;
+        const totalStone = lRes.stoneCnt + rRes.stoneCnt + sCnt;
+        const totalItemCost = totalRing * plan.config.ringPrice + totalStone * plan.config.stonePrice;
+        const effectiveName = (s.name || '').trim() || lRes.inheritedName || '';
+
+        cache[node.id] = {
+          pruned, inTarget,
+          subtotal: breedSubtotal,
+          breedSubtotal,
+          diffVsBreed: 0,
+          monCost: lRes.monCost + rRes.monCost,
+          monCnt: lRes.monCnt + rRes.monCnt,
+          ringCnt: totalRing,
+          stoneCnt: totalStone,
+          itemCost: totalItemCost,
+          genderCnt: lRes.genderCnt + rRes.genderCnt + gCnt,
+          genderCost: lRes.genderCost + rRes.genderCost + gCost,
+          inheritedName: effectiveName,
+          motherHint: lRes.inheritedName || ''
+        };
+        return cache[node.id];
+      }
+
+      walk(tree, false);
+      const tRes = cache[targetId];
+
+      return {
+        tree, cache, targetNode, targetId, inTargetSet,
+        total: tRes.subtotal,
+        monCost: tRes.monCost,
+        monCnt: tRes.monCnt,
+        ringCnt: tRes.ringCnt,
+        stoneCnt: tRes.stoneCnt,
+        itemCost: tRes.itemCost,
+        genderCnt: tRes.genderCnt,
+        genderCost: tRes.genderCost,
+        directBuyCount,
+        byV, byMon
+      };
+    }
+
+    // =========================================================================
+    // 4. 格式化与局部刷新（防输入失焦）
+    /** 仅更新数字、KPI、统计表、每个节点的累计金额与母方继承 placeholder，绝不重建树 DOM */
+    function refreshLiveMetrics() {
+      const plan = getActivePlan();
+      const ev = evaluatePlan(plan);
+
+      const isRootTarget = ev.targetId === 'root';
+      document.getElementById('kpi-target-title').textContent = isRootTarget ? '当前目标总成本' : `目标：${ev.targetNode.title}`;
+      document.getElementById('btn-reset-target').style.display = isRootTarget ? 'none' : 'inline-flex';
+      document.getElementById('kpi-preset-tag').textContent = PRESET_META[plan.preset].short;
+      document.getElementById('kpi-total').textContent = `¥ ${fmt(ev.total)}`;
+      document.getElementById('kpi-mon-cost').textContent = `¥ ${fmt(ev.monCost)}`;
+      document.getElementById('kpi-mon-cnt').textContent = `需购 ${ev.monCnt} 只素材宝可梦`;
+      document.getElementById('kpi-item-cost').textContent = `¥ ${fmt(ev.itemCost)}`;
+      document.getElementById('kpi-item-cnt').textContent = `特性环 ${ev.ringCnt} · 不变石 ${ev.stoneCnt}`;
+      document.getElementById('kpi-gender-cost').textContent = `¥ ${fmt(ev.genderCost)}`;
+      document.getElementById('kpi-gender-cnt').textContent = `共锁定 ${ev.genderCnt} 次性别`;
+
+      const denom = Math.max(ev.total, 1);
+      document.getElementById('ratio-mon').style.width = `${(ev.monCost / denom) * 100}%`;
+      document.getElementById('ratio-item').style.width = `${(ev.itemCost / denom) * 100}%`;
+      document.getElementById('ratio-gender').style.width = `${(ev.genderCost / denom) * 100}%`;
+
+      document.getElementById('quick-config-capsule').textContent =
+        `特性环 ¥${fmtK(plan.config.ringPrice)} · 不变石 ¥${fmtK(plan.config.stonePrice)} · 目标锁性别 ¥${fmtK(plan.config.targetGenderCost)}`;
+
+      // 更新成品横幅小计与左右树 Tab 小计
+      const rootTotalEl = document.getElementById('final-total-inline');
+      if (rootTotalEl) rootTotalEl.textContent = `¥ ${fmt(ev.cache['root']?.subtotal || 0)}`;
+      const tabL = document.getElementById('subtab-left-sum');
+      const tabR = document.getElementById('subtab-right-sum');
+      if (tabL && ev.tree.left) tabL.textContent = `¥ ${fmt(ev.cache[ev.tree.left.id]?.subtotal || 0)}`;
+      if (tabR && ev.tree.right) tabR.textContent = `¥ ${fmt(ev.cache[ev.tree.right.id]?.subtotal || 0)}`;
+
+      // 实时刷新每一个节点的累计金额、微缩明细、直购差价与母方继承 placeholder
+      Object.entries(ev.cache).forEach(([nid, info]) => {
+        const inp = document.querySelector(`.node-name-in[data-nid="${nid}"]`);
+        if (inp && info.motherHint) {
+          inp.placeholder = `继承: ${info.motherHint}`;
+        }
+        document.querySelectorAll(`[data-cost-nid="${nid}"]`).forEach(el => {
+          el.textContent = `¥ ${fmt(info.subtotal)}`;
+        });
+        document.querySelectorAll(`[data-sub-nid="${nid}"]`).forEach(el => {
+          const s = plan.nodes[nid];
+          const isLeaf = el.dataset.leaf === '1';
+          if (isLeaf) {
+            const itemCost = el.dataset.itemtype === 'everstone' ? plan.config.stonePrice : plan.config.ringPrice;
+            el.innerHTML = `<span>持 ${el.dataset.itemtag} · ¥${fmtK(itemCost)}</span>`;
+          } else if (s && s.mode === 'buy') {
+            if (info.diffVsBreed <= 0) {
+              el.innerHTML = `<span class="diff-badge-save">比自孵省 ¥${fmt(Math.abs(info.diffVsBreed))}</span>`;
+            } else {
+              el.innerHTML = `<span class="diff-badge-more">比自孵贵 ¥${fmt(info.diffVsBreed)}</span>`;
+            }
+          } else {
+            el.innerHTML = `<span class="tabular">素材 ¥${fmtK(info.monCost)} · 道具 ¥${fmtK(info.itemCost)}${info.genderCost > 0 ? ` · 锁性 ¥${fmtK(info.genderCost)}` : ''}</span>`;
+          }
+        });
+      });
+
+      renderStatsTable(plan, ev);
+    }
+
+    // =========================================================================
+    // 5. 完整界面渲染
+    // =========================================================================
+    function renderAll() {
+      applyTheme();
+      const plan = getActivePlan();
+
+      // 顶部导航
+      document.getElementById('nav-plan-select').innerHTML = state.plans
+        .map(p => `<option value="${p.id}" ${p.id === plan.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('');
+      document.getElementById('nav-tab-plan').className = state.mainTab === 'plan' ? 'active' : '';
+      document.getElementById('nav-tab-compare').className = state.mainTab === 'compare' ? 'active' : '';
+
+      // 同步当前方案大标题
+      const heroTitleEl = document.getElementById('plan-hero-title');
+      if (heroTitleEl) heroTitleEl.textContent = plan.name;
+
+      document.getElementById('view-plan').style.display = state.mainTab === 'plan' ? 'flex' : 'none';
+      document.getElementById('view-compare').style.display = state.mainTab === 'compare' ? 'flex' : 'none';
+
+      if (state.mainTab === 'compare') {
+        renderCompareView();
+        return;
+      }
+
+      document.getElementById('preset-select').value = plan.preset;
+      document.getElementById('tree-mode-h').className = state.treeMode === 'horizontal' ? 'active' : '';
+      document.getElementById('tree-mode-v').className = state.treeMode === 'vertical' ? 'active' : '';
+      document.getElementById('horizontal-workspace').style.display = state.treeMode === 'horizontal' ? 'block' : 'none';
+      document.getElementById('vertical-workspace').style.display = state.treeMode === 'vertical' ? 'block' : 'none';
+
+      const ev = evaluatePlan(plan);
+      if (state.treeMode === 'horizontal') {
+        renderHorizontalTree(plan, ev);
+      } else {
+        renderVerticalTree(plan, ev);
+      }
+      refreshLiveMetrics();
+    }
+
+    // 生成单个节点卡片 HTML
+    function buildNodeCardHTML(plan, node, cache, isCompact = false, targetId = 'root') {
+      const s = getOrInitNode(plan, node);
+      const calc = cache[node.id];
+      const isLeaf = !node.left && !node.right;
+      const isBuy = isLeaf || s.mode === 'buy';
+      const isTarget = node.id === targetId;
+
+      const tagCls = node.itemType === 'everstone' ? 'tag-nature' : (node.isTargetLine ? 'tag-target' : '');
+      const cardCls = [
+        'node-card',
+        `lineage-${node.lineage}`,
+        (!isLeaf && isBuy) ? 'is-direct-buy' : '',
+        calc.pruned ? 'is-pruned' : '',
+        !calc.inTarget ? 'is-non-target' : '',
+        isTarget ? 'is-target-node' : ''
+      ].filter(Boolean).join(' ');
+
+      const topRight = isLeaf
+        ? `<button class="target-btn ${isTarget ? 'active' : ''}" onclick="setTargetNode('${node.id}')" title="只计算到此节点">${isTarget ? '当前目标' : '🎯 目标'}</button>`
+        : `<div style="display:flex; align-items:center; gap:4px;">
+             <button class="target-btn ${isTarget ? 'active' : ''}" onclick="setTargetNode('${node.id}')" title="只计算到此节点">${isTarget ? '目标' : '🎯'}</button>
+             <div class="mini-seg">
+               <button class="${!isBuy ? 'active' : ''}" onclick="setNodeMode('${node.id}','breed')">自孵</button>
+               <button class="${isBuy ? 'active-buy' : ''}" onclick="setNodeMode('${node.id}','buy')">直购</button>
+             </div>
+           </div>`;
+
+      const namePh = isLeaf ? '宝可梦名称' : (calc.motherHint ? `继承: ${calc.motherHint}` : '宝可梦名称');
+
+      let row3 = '';
+      if (isBuy) {
+        row3 = `
+          <div class="node-row-3">
+            <div class="price-box">
+              <span class="price-prefix">¥</span>
+              <input type="number" class="tabular" min="0" step="500" value="${s.price || ''}" placeholder="0"
+                oninput="onNodePriceInput('${node.id}', this.value)" />
+            </div>
+            ${!isLeaf ? `<span class="node-tag tag-buy">${node.itemTag}</span>` : `<span class="node-tag ${tagCls}">${node.itemTag}</span>`}
+          </div>
+        `;
+      } else {
+        const gFee = node.isTargetLine ? plan.config.targetGenderCost : plan.config.normalGenderCost;
+        row3 = `
+          <div class="node-row-3">
+            <label class="ios-switch">
+              <input type="checkbox" ${s.lockGender ? 'checked' : ''} onchange="onNodeGenderToggle('${node.id}', this.checked)" />
+              <span class="ios-track"></span>
+              <span>锁性别${s.lockGender ? ` ¥${fmtK(gFee)}` : ''}</span>
+            </label>
+            ${node.side !== 'root' ? `<span class="node-tag ${tagCls}">${node.itemTag}</span>` : ''}
+          </div>
+        `;
+      }
+
+      const costLabel = isLeaf ? '买入金额' : (isBuy ? '直购金额' : '当前累计');
+      let costSubHTML = '';
+      if (isLeaf) {
+        const itemCost = node.itemType === 'everstone' ? plan.config.stonePrice : plan.config.ringPrice;
+        costSubHTML = `<span>持 ${node.itemTag} · ¥${fmtK(itemCost)}</span>`;
+      } else if (isBuy) {
+        costSubHTML = calc.diffVsBreed <= 0
+          ? `<span class="diff-badge-save">比自孵省 ¥${fmt(Math.abs(calc.diffVsBreed))}</span>`
+          : `<span class="diff-badge-more">比自孵贵 ¥${fmt(calc.diffVsBreed)}</span>`;
+      } else {
+        costSubHTML = `<span class="tabular">素材 ¥${fmtK(calc.monCost)} · 道具 ¥${fmtK(calc.itemCost)}${calc.genderCost > 0 ? ` · 锁性 ¥${fmtK(calc.genderCost)}` : ''}</span>`;
+      }
+
+      return `
+        <div class="${cardCls}" data-nid="${node.id}" onmouseenter="highlightLineage('${node.id}', true)" onmouseleave="highlightLineage('${node.id}', false)">
+          <div class="node-row-1">
+            <div class="node-title-wrap">
+              <span class="node-title">${node.title}</span>
+            </div>
+            ${topRight}
+          </div>
+          <input type="text" class="node-input node-name-in" data-nid="${node.id}" value="${esc(s.name)}" placeholder="${esc(namePh)}"
+            oninput="onNodeNameInput('${node.id}', this.value)" />
+          ${row3}
+          <div class="node-cost-bar">
+            <div class="node-cost-main">
+              <span class="node-cost-label">${costLabel}</span>
+              <span class="node-cost-val tabular" data-cost-nid="${node.id}">¥ ${fmt(calc.subtotal)}</span>
+            </div>
+            <div class="node-cost-sub" data-sub-nid="${node.id}" data-leaf="${isLeaf ? '1' : '0'}" data-itemtag="${node.itemTag}" data-itemtype="${node.itemType}">
+              ${costSubHTML}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // 渲染层级精编视图（左→右 水平流 + SVG 贝塞尔曲线）
+    function renderHorizontalTree(plan, ev) {
+      const hasTwo = PRESET_META[plan.preset].hasTwo;
+      const rootNode = ev.tree;
+      const rootState = getOrInitNode(plan, rootNode);
+      const rootCalc = ev.cache[rootNode.id];
+      const gFee = plan.config.targetGenderCost;
+      const isRootTarget = ev.targetId === 'root';
+
+      // 1. 顶部成品水平横幅
+      document.getElementById('final-banner').innerHTML = `
+        <div class="final-left">
+          <span class="final-badge">${rootNode.title}</span>
+          <input type="text" class="final-name-input node-name-in" data-nid="root"
+            value="${esc(rootState.name)}" placeholder="${esc(rootCalc.motherHint ? '成品: ' + rootCalc.motherHint : '输入成品宝可梦名')}"
+            oninput="onNodeNameInput('root', this.value)" />
+          <label class="ios-switch">
+            <input type="checkbox" ${rootState.lockGender ? 'checked' : ''} onchange="onNodeGenderToggle('root', this.checked)" />
+            <span class="ios-track"></span>
+            <span>成品锁性别${rootState.lockGender ? ` (+¥${fmtK(gFee)})` : ''}</span>
+          </label>
+        </div>
+        <div class="final-right">
+          <button class="target-btn ${isRootTarget ? 'active' : ''}" style="padding:4px 10px; font-size:12px;" onclick="setTargetNode('root')">
+            ${isRootTarget ? '🎯 当前目标' : '🎯 设为顶层目标'}
+          </button>
+          <div style="font-size:13px; color:var(--text-secondary);">顶层总计 <strong id="final-total-inline" class="tabular" style="font-size:18px; color:var(--text-primary); margin-left:6px;">¥ ${fmt(rootCalc.subtotal)}</strong></div>
+        </div>
+      `;
+
+      // 2. 左右树切换标签
+      const subBar = document.getElementById('subtree-bar');
+      const subTabs = document.getElementById('subtree-tabs');
+      if (hasTwo) {
+        subBar.style.display = 'flex';
+        const lTitle = plan.preset === '4v_nature' ? '左树 · 目标升至 4V' : '左树 · 目标升至 5V';
+        const rTitle = plan.preset === '4v_nature' ? '右树 · 性格手升至 3V' : '右树 · 性格手升至 4V';
+        subTabs.innerHTML = `
+          <button class="${state.subtreeSide === 'left' ? 'active' : ''}" onclick="switchSubtreeSide('left')">
+            ${lTitle} <span id="subtab-left-sum" class="tabular" style="opacity:0.75; margin-left:4px;">¥ ${fmt(ev.cache[rootNode.left.id]?.subtotal || 0)}</span>
+          </button>
+          <button class="${state.subtreeSide === 'right' ? 'active' : ''}" onclick="switchSubtreeSide('right')">
+            ${rTitle} <span id="subtab-right-sum" class="tabular" style="opacity:0.75; margin-left:4px;">¥ ${fmt(ev.cache[rootNode.right.id]?.subtotal || 0)}</span>
+          </button>
+        `;
+      } else {
+        subBar.style.display = 'none';
+      }
+
+      // 3. 收集要展示的子树按 level 分列（1V -> 2V -> 3V -> 4V -> 5V）
+      const targetSubtree = hasTwo ? (state.subtreeSide === 'left' ? rootNode.left : rootNode.right) : rootNode;
+      const colsMap = new Map();
+      const edges = [];
+
+      function collect(node) {
+        if (!colsMap.has(node.level)) colsMap.set(node.level, []);
+        colsMap.get(node.level).push(node);
+        if (node.left) {
+          edges.push({ from: node.left.id, to: node.id, pruned: ev.cache[node.left.id]?.pruned });
+          collect(node.left);
+        }
+        if (node.right) {
+          edges.push({ from: node.right.id, to: node.id, pruned: ev.cache[node.right.id]?.pruned });
+          collect(node.right);
+        }
+      }
+      collect(targetSubtree);
+
+      const sortedLevels = Array.from(colsMap.keys()).sort((a, b) => a - b);
+      const isRightSide = hasTwo && state.subtreeSide === 'right';
+      const stage = document.getElementById('h-tree-stage');
+      stage.innerHTML = `<svg class="h-tree-svg" id="h-tree-svg"></svg>` + sortedLevels.map(lv => {
+        const nodes = colsMap.get(lv);
+        const colTitle = lv === 1
+          ? (isRightSide ? '基础素材 (1V / 0V对性)' : '1V 基础素材')
+          : (isRightSide ? `第 ${lv} 阶合成` : `${lv}V 合成`);
+        return `
+          <div class="h-tree-col">
+            <div class="h-col-header">${colTitle}</div>
+            <div style="flex:1; display:flex; flex-direction:column; justify-content:space-around; gap:10px;">
+              ${nodes.map(n => buildNodeCardHTML(plan, n, ev.cache, false, ev.targetId)).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // 4. 绘制 SVG 三次贝塞尔曲线
+      requestAnimationFrame(() => drawHorizontalEdges(edges));
+    }
+
+    function drawHorizontalEdges(edges) {
+      const stage = document.getElementById('h-tree-stage');
+      const svg = document.getElementById('h-tree-svg');
+      if (!stage || !svg) return;
+      const sRect = stage.getBoundingClientRect();
+      svg.setAttribute('width', stage.scrollWidth);
+      svg.setAttribute('height', stage.scrollHeight);
+
+      let paths = '';
+      edges.forEach(e => {
+        const fromEl = stage.querySelector(`.node-card[data-nid="${e.from}"]`);
+        const toEl = stage.querySelector(`.node-card[data-nid="${e.to}"]`);
+        if (!fromEl || !toEl) return;
+        const fR = fromEl.getBoundingClientRect();
+        const tR = toEl.getBoundingClientRect();
+        const x1 = fR.right - sRect.left;
+        const y1 = fR.top + fR.height / 2 - sRect.top;
+        const x2 = tR.left - sRect.left;
+        const y2 = tR.top + tR.height / 2 - sRect.top;
+        const cx = (x1 + x2) / 2;
+        const dash = e.pruned ? 'stroke-dasharray="4 4" opacity="0.4"' : '';
+        paths += `<path class="tree-edge" data-from="${e.from}" data-to="${e.to}" d="M ${x1} ${y1} C ${cx} ${y1}, ${cx} ${y2}, ${x2} ${y2}" fill="none" stroke="var(--line-tree)" stroke-width="1.6" ${dash} />`;
+      });
+      svg.innerHTML = paths;
+    }
+
+    function highlightLineage(nid, active) {
+      document.querySelectorAll(`.tree-edge[data-from="${nid}"], .tree-edge[data-to="${nid}"]`).forEach(p => {
+        p.setAttribute('stroke', active ? 'var(--accent-blue)' : 'var(--line-tree)');
+        p.setAttribute('stroke-width', active ? '2.4' : '1.6');
+      });
+    }
+
+    // 渲染全景经典大树视图（上→下）
+    function renderVerticalTree(plan, ev) {
+      function buildV(node) {
+        const card = buildNodeCardHTML(plan, node, ev.cache, true, ev.targetId);
+        if (!node.left && !node.right) return `<div class="v-tree-node">${card}</div>`;
+        return `
+          <div class="v-tree-node">
+            ${card}
+            <div class="v-tree-children">
+              <div class="v-tree-branch">${buildV(node.left)}</div>
+              <div class="v-tree-branch">${buildV(node.right)}</div>
+            </div>
+          </div>
+        `;
+      }
+      document.getElementById('full-tree-canvas').innerHTML = buildV(ev.tree);
+      applyFullTransform();
+    }
+
+    function applyFullTransform() {
+      const canvas = document.getElementById('full-tree-canvas');
+      canvas.style.transform = `translate(${fullPanX}px, ${fullPanY}px) scale(${fullZoom})`;
+      document.getElementById('full-zoom-label').textContent = `${Math.round(fullZoom * 100)}%`;
+    }
+
+    function stepFullZoom(delta) {
+      fullZoom = Math.max(0.22, Math.min(1.3, +(fullZoom + delta).toFixed(2)));
+      applyFullTransform();
+    }
+
+    function fitFullTree() {
+      const vp = document.getElementById('full-tree-viewport');
+      const cv = document.getElementById('full-tree-canvas');
+      if (!vp || !cv) return;
+      const w = cv.scrollWidth || 1800;
+      const h = cv.scrollHeight || 900;
+      fullZoom = Math.max(0.24, Math.min(0.95, Math.min((vp.clientWidth - 40) / w, (vp.clientHeight - 40) / h)));
+      fullPanX = Math.max(16, (vp.clientWidth - w * fullZoom) / 2);
+      fullPanY = 16;
+      applyFullTransform();
+    }
+
+    // 渲染底部统计表
+    function renderStatsTable(plan, ev) {
+      document.getElementById('stats-tab-v').className = state.statsTab === 'v' ? 'active' : '';
+      document.getElementById('stats-tab-mon').className = state.statsTab === 'mon' ? 'active' : '';
+      const table = document.getElementById('stats-table');
+      const st = getStatLabels(plan.preset);
+
+      if (state.statsTab === 'v') {
+        const rows = [
+          { label: `1V 目标母 (${st.s1})`, d: ev.byV.target_hp },
+          { label: `1V 普通母 (${st.s1})`, d: ev.byV.hp },
+          { label: `1V ${st.s2}公`, d: ev.byV.atk },
+          { label: `1V ${st.s3}公`, d: ev.byV.def },
+          { label: `1V ${st.s5}公`, d: ev.byV.spdef },
+          { label: `1V ${st.s6}公`, d: ev.byV.spd },
+          { label: `0V 对性公`, d: ev.byV.nature0 }
+        ].filter(r => r.d.lCnt + r.d.rCnt > 0);
+
+        table.innerHTML = `
+          <thead>
+            <tr>
+              <th>素材个体类型</th>
+              <th class="center">左树数量</th>
+              <th class="center">右树数量</th>
+              <th class="center">合计数量</th>
+              <th class="num">小计金额</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.length ? rows.map(r => `
+              <tr>
+                <td style="font-weight:500;">${r.label}</td>
+                <td class="center tabular" style="color:var(--text-secondary);">${r.d.lCnt || '—'}</td>
+                <td class="center tabular" style="color:var(--text-secondary);">${r.d.rCnt || '—'}</td>
+                <td class="center tabular" style="font-weight:600;">×${r.d.lCnt + r.d.rCnt}</td>
+                <td class="num">¥ ${fmt(r.d.cost)}</td>
+              </tr>
+            `).join('') : `<tr><td colspan="5" class="center" style="color:var(--text-tertiary); padding:24px;">当前全部通过直购完成，无需底层 1V 素材</td></tr>`}
+          </tbody>
+        `;
+      } else {
+        const entries = Object.entries(ev.byMon).sort((a, b) => b[1].cost - a[1].cost);
+        table.innerHTML = `
+          <thead>
+            <tr>
+              <th>宝可梦名称</th>
+              <th class="center">购入数量</th>
+              <th class="num">均价</th>
+              <th class="num">小计金额</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${entries.map(([name, info]) => `
+              <tr>
+                <td style="font-weight:500;">${esc(name)}</td>
+                <td class="center tabular">×${info.count}</td>
+                <td class="num" style="color:var(--text-secondary); font-weight:500;">¥ ${fmt(info.cost / info.count)}</td>
+                <td class="num">¥ ${fmt(info.cost)}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        `;
+      }
+    }
+
+    // =========================================================================
+    // 6. 多方案横向对比视图
+    // =========================================================================
+    function renderCompareView() {
+      const validIds = new Set(state.plans.map(p => p.id));
+      state.compareIds = state.compareIds.filter(id => validIds.has(id));
+      if (state.compareIds.length === 0) state.compareIds = state.plans.map(p => p.id);
+
+      document.getElementById('compare-chips').innerHTML = `
+        <span style="font-size:12px; font-weight:600; color:var(--text-secondary); margin-right:4px;">勾选对比方案</span>
+        ${state.plans.map(p => {
+          const sel = state.compareIds.includes(p.id);
+          return `<button class="compare-chip ${sel ? 'selected' : ''}" onclick="toggleCompareId('${p.id}')">${sel ? '✓ ' : ''}${esc(p.name)}</button>`;
+        }).join('')}
+      `;
+
+      const list = state.plans
+        .filter(p => state.compareIds.includes(p.id))
+        .map(p => ({ plan: p, ev: evaluatePlan(p) }));
+
+      const minTotal = list.length ? Math.min(...list.map(x => x.ev.total)) : 0;
+      const maxTotal = list.length ? Math.max(...list.map(x => x.ev.total), 1) : 1;
+
+      document.getElementById('compare-grid').innerHTML = list.map(({ plan, ev }) => {
+        const isBest = list.length > 1 && ev.total === minTotal;
+        const diff = ev.total - minTotal;
+        const wMon = (ev.monCost / maxTotal) * 100;
+        const wItem = (ev.itemCost / maxTotal) * 100;
+        const wGen = (ev.genderCost / maxTotal) * 100;
+        const mons = Object.entries(ev.byMon).sort((a, b) => b[1].cost - a[1].cost);
+
+        return `
+          <div class="compare-col ${isBest ? 'best' : ''}">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+              <div>
+                <div class="compare-title-row">
+                  <div id="cmp-title-${plan.id}" style="font-size:16px; font-weight:700; letter-spacing:-0.01em; cursor:text;"
+                    onclick="startCompareRename('${plan.id}')" title="点击重命名">${esc(plan.name)}</div>
+                  <input type="text" id="cmp-input-${plan.id}" class="compare-title-input" style="display:none;" value="${esc(plan.name)}"
+                    onkeydown="handleCompareRenameKey(event, '${plan.id}')" onblur="commitCompareRename('${plan.id}')" />
+                  <button id="cmp-btn-${plan.id}" class="btn-icon" style="width:24px; height:24px;" title="重命名方案" onclick="startCompareRename('${plan.id}')">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+                    </svg>
+                  </button>
+                </div>
+                <div style="font-size:12px; color:var(--text-secondary); margin-top:2px;">
+                  ${PRESET_META[plan.preset].short} · 目标：${ev.targetNode.title}
+                </div>
+              </div>
+              ${isBest ? `<span class="badge-best">最省钱</span>` : (list.length > 1 ? `<span class="badge-diff tabular">贵 ¥${fmt(diff)}</span>` : '')}
+            </div>
+
+            <div>
+              <div class="bento-value hero tabular">¥ ${fmt(ev.total)}</div>
+              <div class="ratio-bar" style="height:7px; margin-top:10px;">
+                <div class="ratio-seg seg-mon" style="width:${wMon}%"></div>
+                <div class="ratio-seg seg-item" style="width:${wItem}%"></div>
+                <div class="ratio-seg seg-gender" style="width:${wGen}%"></div>
+              </div>
+            </div>
+
+            <div class="compare-metric-list">
+              <div class="compare-metric-row"><span>素材购入费</span><strong class="tabular">¥ ${fmt(ev.monCost)}</strong></div>
+              <div class="compare-metric-row"><span>道具费 (环${ev.ringCnt} · 石${ev.stoneCnt})</span><strong class="tabular">¥ ${fmt(ev.itemCost)}</strong></div>
+              <div class="compare-metric-row"><span>锁性别费 (${ev.genderCnt}次)</span><strong class="tabular">¥ ${fmt(ev.genderCost)}</strong></div>
+              <div class="compare-metric-row"><span>需购素材 / 直购剪枝</span><strong class="tabular">${ev.monCnt} 只 / ${ev.directBuyCount} 处</strong></div>
+            </div>
+
+            <div class="compare-mon-list">
+              <div style="font-weight:600; color:var(--text-secondary); margin-bottom:2px;">宝可梦种类清单</div>
+              ${mons.map(([name, info]) => `
+                <div class="compare-mon-item">
+                  <span>${esc(name)} <span style="color:var(--text-tertiary);">×${info.count}</span></span>
+                  <span class="tabular" style="font-weight:600;">¥ ${fmt(info.cost)}</span>
+                </div>
+              `).join('')}
+            </div>
+
+            <div style="display:flex; gap:8px; margin-top:auto;">
+              <button class="btn btn-primary" style="flex:1;" onclick="editFromCompare('${plan.id}')">编辑此方案</button>
+              <button class="btn btn-secondary" style="flex:1;" onclick="duplicatePlan('${plan.id}')">复制微调</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 7. 节点与全局交互处理
+    // =========================================================================
+    function onNodeNameInput(nid, val) {
+      const plan = getActivePlan();
+      if (!plan.nodes[nid]) return;
+      plan.nodes[nid].name = val;
+      saveState();
+      refreshLiveMetrics();
+    }
+
+    function onNodePriceInput(nid, val) {
+      const plan = getActivePlan();
+      if (!plan.nodes[nid]) return;
+      plan.nodes[nid].price = Math.max(0, Number(val) || 0);
+      saveState();
+      refreshLiveMetrics();
+    }
+
+    function onNodeGenderToggle(nid, checked) {
+      const plan = getActivePlan();
+      if (!plan.nodes[nid]) return;
+      plan.nodes[nid].lockGender = !!checked;
+      saveState();
+      renderAll();
+    }
+
+    function setNodeMode(nid, mode) {
+      const plan = getActivePlan();
+      if (!plan.nodes[nid]) return;
+      plan.nodes[nid].mode = mode;
+      saveState();
+      renderAll();
+    }
+
+    function setTargetNode(nid) {
+      const plan = getActivePlan();
+      plan.targetNodeId = nid;
+      saveState();
+      renderAll();
+      const ev = evaluatePlan(plan);
+      showToast(nid === 'root' ? '已恢复顶层成品为目标' : `已设为目标：${ev.targetNode.title}（¥${fmt(ev.total)}）`);
+    }
+
+    function switchMainTab(tab) { state.mainTab = tab; saveState(); renderAll(); }
+    function switchTreeMode(mode) {
+      state.treeMode = mode;
+      saveState();
+      renderAll();
+      if (mode === 'vertical') setTimeout(fitFullTree, 40);
+    }
+    function switchSubtreeSide(side) { state.subtreeSide = side; saveState(); renderAll(); }
+    function switchStatsTab(tab) { state.statsTab = tab; saveState(); refreshLiveMetrics(); }
+    function selectPlan(id) {
+      cancelNavRename();
+      cancelHeroRename();
+      state.activePlanId = id;
+      saveState();
+      renderAll();
+    }
+    function changePreset(preset) {
+      const plan = getActivePlan();
+      plan.preset = preset;
+      plan.targetNodeId = 'root';
+      state.subtreeSide = 'left';
+      saveState();
+      renderAll();
+      showToast(`已切换模板：${PRESET_META[preset].short}`);
+    }
+
+    function applyGenderStrategy(strategy) {
+      if (!strategy) return;
+      const plan = getActivePlan();
+      const tree = buildTree(plan.preset);
+      const walk = (n) => {
+        if (n.left || n.right) {
+          const s = getOrInitNode(plan, n);
+          if (strategy === 'none') s.lockGender = false;
+          else if (strategy === 'target_only') s.lockGender = (n.isTargetLine && n.side !== 'root');
+          else if (strategy === 'smart') s.lockGender = (n.isTargetLine && n.side !== 'root') || (n.lineage === 'nature' && n.level >= 4);
+          else if (strategy === 'all') s.lockGender = (n.side !== 'root');
+        }
+        if (n.left) walk(n.left);
+        if (n.right) walk(n.right);
+      };
+      walk(tree);
+      document.getElementById('gender-strategy-select').value = '';
+      saveState();
+      renderAll();
+      showToast('已应用锁性别策略');
+    }
+
+    function toggleCompareId(id) {
+      if (state.compareIds.includes(id)) {
+        if (state.compareIds.length <= 1) return showToast('至少保留 1 个对比方案');
+        state.compareIds = state.compareIds.filter(x => x !== id);
+      } else {
+        state.compareIds.push(id);
+      }
+      saveState();
+      renderCompareView();
+    }
+
+    function editFromCompare(id) {
+      state.activePlanId = id;
+      state.mainTab = 'plan';
+      saveState();
+      renderAll();
+    }
+
+    // =========================================================================
+    // 8. 弹窗：参数设置 / 批量填价 / 方案管理
+    // =========================================================================
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    function openSettingsModal() {
+      const cfg = getActivePlan().config;
+      document.getElementById('set-ring').value = cfg.ringPrice;
+      document.getElementById('set-stone').value = cfg.stonePrice;
+      document.getElementById('set-target-gender').value = cfg.targetGenderCost;
+      document.getElementById('set-normal-gender').value = cfg.normalGenderCost;
+      openModal('modal-settings');
+    }
+
+    function saveSettings() {
+      const cfg = getActivePlan().config;
+      cfg.ringPrice = Math.max(0, Number(document.getElementById('set-ring').value) || 0);
+      cfg.stonePrice = Math.max(0, Number(document.getElementById('set-stone').value) || 0);
+      cfg.targetGenderCost = Math.max(0, Number(document.getElementById('set-target-gender').value) || 0);
+      cfg.normalGenderCost = Math.max(0, Number(document.getElementById('set-normal-gender').value) || 0);
+      saveState();
+      closeModal('modal-settings');
+      renderAll();
+      showToast('参数设置已更新');
+    }
+
+    function setBatchScope(sc) {
+      batchScope = sc;
+      document.querySelectorAll('#batch-scope-seg button').forEach(b => {
+        b.className = b.dataset.scope === sc ? 'active' : '';
+      });
+    }
+
+    function openBatchModal() {
+      const plan = getActivePlan();
+      const ev = evaluatePlan(plan);
+      const st = getStatLabels(plan.preset);
+      const rows = [
+        { k:'target_hp', label:`1V 目标母 (${st.s1})`, cnt: ev.byV.target_hp.lCnt + ev.byV.target_hp.rCnt },
+        { k:'hp',        label:`1V 普通母 (${st.s1})`, cnt: ev.byV.hp.lCnt + ev.byV.hp.rCnt },
+        { k:'atk',       label:`1V ${st.s2}公`, cnt: ev.byV.atk.lCnt + ev.byV.atk.rCnt },
+        { k:'def',       label:`1V ${st.s3}公`, cnt: ev.byV.def.lCnt + ev.byV.def.rCnt },
+        { k:'spdef',     label:`1V ${st.s5}公`, cnt: ev.byV.spdef.lCnt + ev.byV.spdef.rCnt },
+        { k:'spd',       label:`1V ${st.s6}公`, cnt: ev.byV.spd.lCnt + ev.byV.spd.rCnt },
+        { k:'nature0',   label:`0V 对性公`, cnt: ev.byV.nature0.lCnt + ev.byV.nature0.rCnt }
+      ].filter(r => r.cnt > 0);
+
+      document.getElementById('batch-tbody').innerHTML = rows.map(r => `
+        <tr>
+          <td style="padding-left:8px; font-weight:500;">${r.label}</td>
+          <td class="center tabular">×${r.cnt}</td>
+          <td><input type="text" id="b-name-${r.k}" class="node-input" placeholder="留空不改" /></td>
+          <td style="padding-right:8px;"><input type="number" id="b-price-${r.k}" class="node-input tabular" min="0" step="500" placeholder="留空不改" /></td>
+        </tr>
+      `).join('');
+      openModal('modal-batch');
+    }
+
+    function applyBatchFill() {
+      const plan = getActivePlan();
+      const ev = evaluatePlan(plan);
+      const tree = ev.tree;
+      const keys = ['target_hp','hp','atk','def','spdef','spd','nature0'];
+      const map = {};
+      keys.forEach(k => {
+        const nEl = document.getElementById(`b-name-${k}`);
+        const pEl = document.getElementById(`b-price-${k}`);
+        if (!nEl && !pEl) return;
+        const nv = nEl ? nEl.value.trim() : '';
+        const pv = pEl ? pEl.value.trim() : '';
+        if (nv !== '' || pv !== '') map[k] = { hasN: nv !== '', n: nv, hasP: pv !== '', p: Math.max(0, Number(pv) || 0) };
+      });
+
+      let count = 0;
+      const walk = (n) => {
+        if (!n.left && !n.right && n.statKey && map[n.statKey]) {
+          const matchScope = batchScope === 'all'
+            || (batchScope === 'target' && ev.inTargetSet.has(n.id))
+            || n.side === batchScope;
+          if (matchScope) {
+            const s = getOrInitNode(plan, n);
+            if (map[n.statKey].hasN) s.name = map[n.statKey].n;
+            if (map[n.statKey].hasP) s.price = map[n.statKey].p;
+            count++;
+          }
+        }
+        if (n.left) walk(n.left);
+        if (n.right) walk(n.right);
+      };
+      walk(tree);
+      saveState();
+      closeModal('modal-batch');
+      renderAll();
+      showToast(`已批量更新 ${count} 个素材节点`);
+    }
+
+    function openPlanModal() {
+      renderPlanMgrList();
+      openModal('modal-plans');
+    }
+
+    function renderPlanMgrList() {
+      const activeId = getActivePlan().id;
+      document.getElementById('plan-mgr-list').innerHTML = state.plans.map(p => {
+        const ev = evaluatePlan(p);
+        const isCurrent = p.id === activeId;
+        return `
+          <div class="plan-mgr-item">
+            <div class="plan-mgr-top">
+              <input type="text" id="mgr-name-${p.id}" class="node-input" value="${esc(p.name)}"
+                placeholder="输入方案名称，回车保存"
+                onkeydown="if(event.key==='Enter'){ event.preventDefault(); renamePlan('${p.id}', this.value, true); this.blur(); }"
+                onchange="renamePlan('${p.id}', this.value, true)" />
+              <button class="btn btn-secondary btn-sm" onclick="renamePlan('${p.id}', document.getElementById('mgr-name-${p.id}').value, true)">保存</button>
+            </div>
+            <div class="plan-mgr-bottom">
+              <div class="plan-mgr-meta tabular">
+                <span>${PRESET_META[p.preset].short} · 预计 <strong>¥ ${fmt(ev.total)}</strong></span>
+                ${isCurrent ? `<span class="badge-best" style="padding:2px 8px; font-size:11px;">当前使用</span>` : ''}
+              </div>
+              <div class="plan-mgr-actions">
+                ${!isCurrent ? `<button class="btn btn-primary btn-sm" onclick="selectPlan('${p.id}'); closeModal('modal-plans')">切换</button>` : ''}
+                <button class="btn btn-secondary btn-sm" onclick="duplicatePlan('${p.id}')">复制</button>
+                <button class="btn btn-danger-text btn-sm" onclick="deletePlan('${p.id}')">删除</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function createBlankPlan() {
+      const id = 'plan_' + Date.now();
+      state.plans.push({
+        id, name: `新孵蛋方案 ${state.plans.length + 1}`,
+        preset: '5v_atk', targetNodeId: 'root', config: { ...DEFAULT_CONFIG }, nodes: {}
+      });
+      state.activePlanId = id;
+      state.compareIds.push(id);
+      saveState();
+      if (document.getElementById('modal-plans').classList.contains('open')) renderPlanMgrList();
+      renderAll();
+      showToast('已新建空白方案');
+    }
+
+    // 主界面标题栏快捷内联改名
+    function startHeroRename() {
+      const plan = getActivePlan();
+      const titleEl = document.getElementById('plan-hero-title');
+      const wrapEl = document.getElementById('plan-hero-edit-wrap');
+      const inpEl = document.getElementById('plan-hero-input');
+      const btnEl = document.getElementById('btn-hero-rename');
+      if (!titleEl || !wrapEl || !inpEl || !btnEl) return;
+      heroRenaming = true;
+      titleEl.style.display = 'none';
+      btnEl.style.display = 'none';
+      wrapEl.style.display = 'flex';
+      inpEl.value = plan.name;
+      inpEl.focus();
+      inpEl.select();
+    }
+
+    function handleHeroRenameKey(e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        commitHeroRename();
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        cancelHeroRename();
+      }
+    }
+
+    function cancelHeroRename() {
+      heroRenaming = false;
+      const titleEl = document.getElementById('plan-hero-title');
+      const wrapEl = document.getElementById('plan-hero-edit-wrap');
+      const btnEl = document.getElementById('btn-hero-rename');
+      if (wrapEl) wrapEl.style.display = 'none';
+      if (titleEl) titleEl.style.display = '';
+      if (btnEl) btnEl.style.display = '';
+    }
+
+    function commitHeroRename() {
+      if (!heroRenaming) return;
+      const inpEl = document.getElementById('plan-hero-input');
+      const newName = inpEl ? inpEl.value : '';
+      const plan = getActivePlan();
+      cancelHeroRename();
+      renamePlan(plan.id, newName, true);
+    }
+
+    // 顶部导航栏快捷内联改名
+    function startNavRename() {
+      const plan = getActivePlan();
+      const sel = document.getElementById('nav-plan-select');
+      const inp = document.getElementById('nav-plan-rename-input');
+      const btn = document.getElementById('btn-nav-rename');
+      if (!sel || !inp || !btn) return;
+      navRenaming = true;
+      sel.style.display = 'none';
+      btn.style.display = 'none';
+      inp.style.display = 'inline-block';
+      inp.value = plan.name;
+      inp.focus();
+      inp.select();
+    }
+
+    function handleNavRenameKey(e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        commitNavRename();
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        cancelNavRename();
+      }
+    }
+
+    function cancelNavRename() {
+      navRenaming = false;
+      const sel = document.getElementById('nav-plan-select');
+      const inp = document.getElementById('nav-plan-rename-input');
+      const btn = document.getElementById('btn-nav-rename');
+      if (inp) inp.style.display = 'none';
+      if (sel) sel.style.display = '';
+      if (btn) btn.style.display = '';
+    }
+
+    function commitNavRename() {
+      if (!navRenaming) return;
+      const inp = document.getElementById('nav-plan-rename-input');
+      const newName = inp ? inp.value : '';
+      const plan = getActivePlan();
+      cancelNavRename();
+      renamePlan(plan.id, newName, true);
+    }
+
+    // 多方案对比卡片内联改名
+    function startCompareRename(id) {
+      const titleEl = document.getElementById(`cmp-title-${id}`);
+      const inpEl = document.getElementById(`cmp-input-${id}`);
+      const btnEl = document.getElementById(`cmp-btn-${id}`);
+      if (!titleEl || !inpEl || !btnEl) return;
+      compareRenamingId = id;
+      titleEl.style.display = 'none';
+      btnEl.style.display = 'none';
+      inpEl.style.display = 'inline-block';
+      inpEl.focus();
+      inpEl.select();
+    }
+
+    function handleCompareRenameKey(e, id) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        commitCompareRename(id);
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        compareRenamingId = null;
+        renderCompareView();
+      }
+    }
+
+    function commitCompareRename(id) {
+      if (compareRenamingId !== id) return;
+      compareRenamingId = null;
+      const inpEl = document.getElementById(`cmp-input-${id}`);
+      const newName = inpEl ? inpEl.value : '';
+      renamePlan(id, newName, true);
+      renderCompareView();
+    }
+
+    function renamePlan(id, name, showNotice = true) {
+      const p = state.plans.find(x => x.id === id);
+      const trimmed = (name || '').trim();
+      if (!p) return;
+      if (!trimmed) {
+        if (document.getElementById('modal-plans').classList.contains('open')) renderPlanMgrList();
+        showToast('方案名称不能为空');
+        return;
+      }
+      if (p.name === trimmed) return;
+      p.name = trimmed;
+      saveState();
+      renderAll();
+      if (document.getElementById('modal-plans').classList.contains('open')) renderPlanMgrList();
+      if (showNotice) showToast(`已重命名为「${trimmed}」`);
+    }
+
+    function duplicatePlan(id) {
+      const src = state.plans.find(x => x.id === id);
+      if (!src) return;
+      const copy = JSON.parse(JSON.stringify(src));
+      copy.id = 'plan_' + Date.now();
+      copy.name = src.name + ' 副本';
+      state.plans.push(copy);
+      state.activePlanId = copy.id;
+      state.compareIds.push(copy.id);
+      saveState();
+      if (document.getElementById('modal-plans').classList.contains('open')) renderPlanMgrList();
+      renderAll();
+      showToast('已复制方案');
+    }
+
+    function deletePlan(id) {
+      if (state.plans.length <= 1) return showToast('至少需要保留 1 个方案');
+      state.plans = state.plans.filter(p => p.id !== id);
+      state.compareIds = state.compareIds.filter(x => x !== id);
+      if (state.activePlanId === id) state.activePlanId = state.plans[0].id;
+      saveState();
+      renderPlanMgrList();
+      renderAll();
+      showToast('已删除方案');
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify({ version: 1, plans: state.plans }, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `pokemmo_plans_${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('已导出 JSON 备份');
+    }
+
+    function importJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          const arr = Array.isArray(parsed) ? parsed : parsed.plans;
+          if (!Array.isArray(arr) || !arr.length) throw new Error();
+          state.plans = arr;
+          state.activePlanId = arr[0].id;
+          state.compareIds = arr.map(p => p.id);
+          saveState();
+          renderPlanMgrList();
+          renderAll();
+          showToast(`成功导入 ${arr.length} 个方案`);
+        } catch {
+          showToast('JSON 格式无效');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('apple-toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    // =========================================================================
+    // 9. 全景画布拖拽与滚轮缩放
+    // =========================================================================
+    function initFullViewportEvents() {
+      const vp = document.getElementById('full-tree-viewport');
+      let dragging = false, sx = 0, sy = 0, px = 0, py = 0;
+
+      vp.addEventListener('mousedown', (e) => {
+        if (['INPUT','BUTTON','LABEL','SELECT'].includes(e.target.tagName)) return;
+        dragging = true;
+        sx = e.clientX; sy = e.clientY;
+        px = fullPanX; py = fullPanY;
+      });
+      window.addEventListener('mouseup', () => { dragging = false; });
+      window.addEventListener('mousemove', (e) => {
+        if (!dragging) return;
+        fullPanX = px + (e.clientX - sx);
+        fullPanY = py + (e.clientY - sy);
+        applyFullTransform();
+      });
+      vp.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        stepFullZoom(e.deltaY < 0 ? 0.06 : -0.06);
+      }, { passive: false });
+    }
+
+    window.addEventListener('resize', () => {
+      if (state.mainTab === 'plan' && state.treeMode === 'horizontal') {
+        const plan = getActivePlan();
+        renderHorizontalTree(plan, evaluatePlan(plan));
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      initFullViewportEvents();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
